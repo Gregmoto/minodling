@@ -3,6 +3,7 @@ export const revalidate = 300;
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { siteConfig } from "@/lib/config";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { unstable_cache } from "next/cache";
@@ -170,8 +171,8 @@ export default async function PlantDetailPage({ params }: PageProps) {
   // Försök hämta related (cached, ~10ms warm / ~200ms cold) – blockerar EJ om det misslyckas
   const [relatedGuides, relatedTerms] = await getPlantRelated(plant.name);
 
-  // Butiksprodukter kopplade till denna växt
-  const linkedProducts = await prisma.shopProductPlant.findMany({
+  // Butiksprodukter kopplade till denna växt (inga när butiken är dold)
+  const linkedProducts = !siteConfig.shopEnabled ? [] : await prisma.shopProductPlant.findMany({
     where: { plantId: plant.id },
     include: {
       product: {

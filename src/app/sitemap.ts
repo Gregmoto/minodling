@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getSettings } from "@/lib/settings";
 import prisma from "@/lib/prisma";
+import { siteConfig } from "@/lib/config";
 
 // Renderas vid varje anrop. Bygget i Coolify når inte databasen, så en
 // förrenderad version skulle sakna alla databasposter tills den förnyats.
@@ -21,7 +22,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/guider`,          lastModified: now, changeFrequency: "daily",   priority: 0.8 },
     { url: `${base}/kunskapsbank`,    lastModified: now, changeFrequency: "daily",   priority: 0.8 },
     { url: `${base}/ordlista`,        lastModified: now, changeFrequency: "weekly",  priority: 0.7 },
-    { url: `${base}/butik`,           lastModified: now, changeFrequency: "daily",   priority: 0.8 },
+    // Butiken är dold (SHOP_ENABLED) – inga /butik-adresser i sitemapen då
+    ...(siteConfig.shopEnabled
+      ? [{ url: `${base}/butik`, lastModified: now, changeFrequency: "daily" as const, priority: 0.8 }]
+      : []),
     { url: `${base}/odlingskalender`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/utmaningar`,      lastModified: now, changeFrequency: "weekly",  priority: 0.7 },
     { url: `${base}/grupper`,         lastModified: now, changeFrequency: "weekly",  priority: 0.6 },
@@ -64,14 +68,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         select: { slug: true, updatedAt: true },
         orderBy: { term: "asc" },
       }),
-      prisma.shopProduct.findMany({
-        where: { isActive: true },
-        select: { slug: true, updatedAt: true },
-      }).catch(() => []),
-      prisma.shopCategory.findMany({
-        where: { isActive: true },
-        select: { slug: true, updatedAt: true },
-      }).catch(() => []),
+      siteConfig.shopEnabled
+        ? prisma.shopProduct.findMany({
+            where: { isActive: true },
+            select: { slug: true, updatedAt: true },
+          }).catch(() => [])
+        : Promise.resolve([] as { slug: string; updatedAt: Date }[]),
+      siteConfig.shopEnabled
+        ? prisma.shopCategory.findMany({
+            where: { isActive: true },
+            select: { slug: true, updatedAt: true },
+          }).catch(() => [])
+        : Promise.resolve([] as { slug: string; updatedAt: Date }[]),
     ]);
 
     return [

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { siteConfig } from "@/lib/config";
 import prisma from "@/lib/prisma";
 import type { RelatedGuide, RelatedProduct } from "@/lib/plant-health";
 import { getAiSettings } from "@/lib/ai-settings";
@@ -179,7 +180,10 @@ async function enrichResults(
         }).catch(() => [])
       : [] as RelatedGuide[],
 
-    matchedPlantIds.length > 0
+    // Inga produkttips när butiken är dold (SHOP_ENABLED)
+    !siteConfig.shopEnabled
+      ? Promise.resolve([] as RelatedProduct[])
+      : matchedPlantIds.length > 0
       ? prisma.shopProduct.findMany({
           where: {
             isActive: true,

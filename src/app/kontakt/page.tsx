@@ -2,6 +2,7 @@ export const revalidate = 86400;
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { siteConfig } from "@/lib/config";
 import { Mail, MessageCircle, Clock, HelpCircle, ShoppingBag, Users } from "lucide-react";
 import { getSettings } from "@/lib/settings";
 import { getCurrentUser } from "@/lib/auth";
@@ -32,17 +33,20 @@ const QUICK_LINKS = [
   {
     icon: HelpCircle,
     title: "Vanliga frågor",
-    description: "Svar på de vanligaste frågorna om Minodling, kontot och butiken.",
+    description: "Svar på de vanligaste frågorna om Minodling och ditt konto.",
     href: "/fragor",
     color: "blue",
   },
-  {
-    icon: ShoppingBag,
-    title: "Orderfrågor",
-    description: "Frågor om en beställning, retur eller leverans? Ange ditt ordernummer.",
-    href: "/butik",
-    color: "amber",
-  },
+  // Orderfrågor visas bara när butiken är öppen (SHOP_ENABLED)
+  ...(siteConfig.shopEnabled
+    ? [{
+        icon: ShoppingBag,
+        title: "Orderfrågor",
+        description: "Frågor om en beställning, retur eller leverans? Ange ditt ordernummer.",
+        href: "/butik",
+        color: "amber",
+      }]
+    : []),
   {
     icon: Users,
     title: "Community",
@@ -95,7 +99,7 @@ export default async function KontaktPage() {
             <p className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-5">
               Kanske hittar du svaret snabbare här?
             </p>
-            <div className="grid sm:grid-cols-3 gap-4">
+            <div className={`grid gap-4 ${QUICK_LINKS.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
               {QUICK_LINKS.map((link) => (
                 <Link
                   key={link.title}

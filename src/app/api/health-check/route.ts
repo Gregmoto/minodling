@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { siteConfig } from "@/lib/config";
 import prisma from "@/lib/prisma";
 import { HEALTH_SYMPTOMS } from "@/lib/plant-health";
 import { getAiSettings } from "@/lib/ai-settings";
@@ -375,7 +376,8 @@ async function fetchRelatedContent(
   return results.map((r, i) => ({
     ...r,
     guides:   i === 0 ? allGuides : guides,
-    products: i === 0 ? products  : [],
+    // Inga produkttips när butiken är dold (SHOP_ENABLED)
+    products: i === 0 && siteConfig.shopEnabled ? products : [],
   }));
 }
 

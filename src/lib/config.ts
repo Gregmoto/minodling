@@ -1,4 +1,14 @@
+/**
+ * Butiken är dold för besökare (2026-11-27). Ingen länk pekar dit och alla
+ * /butik-sidor ger 404. Koden, datan och butiksdelen i admin finns kvar –
+ * sätt true för att visa butiken igen.
+ */
+export const SHOP_ENABLED = false;
+
+const SHOP_NAV = SHOP_ENABLED ? [{ label: "Butik", href: "/butik" }] : [];
+
 export const siteConfig = {
+  shopEnabled: SHOP_ENABLED,
   name: "Minodling",
   tagline: "Sveriges odlingscommunity",
   description:
@@ -17,7 +27,7 @@ export const siteConfig = {
     { label: "Identifiera växt", href: "/vaxtidentifiering" },
     { label: "Frågor & svar",    href: "/fragor" },
     { label: "Fröbyte",          href: "/frobyte" },
-    { label: "Butik",            href: "/butik" },
+    ...SHOP_NAV,
   ],
   /** Sekundärt – visas bara i mobil-menyn */
   navMore: [

@@ -3,6 +3,7 @@ export const revalidate = 86400;
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { siteConfig } from "@/lib/config";
 import {
   Leaf, Users, Sprout, ShoppingBag, Heart, Globe, ArrowRight,
   BookOpen, MessageCircle, Star,
@@ -138,10 +139,9 @@ export default async function OmOssPage() {
                 välkomnande gemenskap.
               </p>
               <p>
-                Vi har vuxit till att inkludera en kunskapsbank med hundratals växtguider,
-                odlingskalender, forum, dagbok och numera även en butik med noggrant utvalda
-                produkter för svenska odlare. Men hjärtat är fortfarande detsamma – en
-                gemenskap för alla som odlar.
+                {siteConfig.shopEnabled
+                  ? "Vi har vuxit till att inkludera en kunskapsbank med hundratals växtguider, odlingskalender, forum, dagbok och numera även en butik med noggrant utvalda produkter för svenska odlare. Men hjärtat är fortfarande detsamma – en gemenskap för alla som odlar."
+                  : "Vi har vuxit till att inkludera en kunskapsbank med hundratals växtguider, odlingskalender, forum och dagbok. Men hjärtat är fortfarande detsamma – en gemenskap för alla som odlar."}
               </p>
             </div>
           </div>
@@ -176,7 +176,7 @@ export default async function OmOssPage() {
             <div className="text-center mb-14">
               <h2 className="text-3xl font-bold text-gray-900">Vad Minodling erbjuder</h2>
             </div>
-            <div className="grid sm:grid-cols-3 gap-8 text-center">
+            <div className={`grid gap-8 text-center ${siteConfig.shopEnabled ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
               <div className="space-y-3">
                 <div className="h-14 w-14 rounded-2xl bg-emerald-50 flex items-center justify-center mx-auto">
                   <BookOpen className="h-7 w-7 text-emerald-600" />
@@ -201,6 +201,7 @@ export default async function OmOssPage() {
                   Till forumet <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
+              {siteConfig.shopEnabled && (
               <div className="space-y-3">
                 <div className="h-14 w-14 rounded-2xl bg-amber-50 flex items-center justify-center mx-auto">
                   <ShoppingBag className="h-7 w-7 text-amber-600" />
@@ -213,6 +214,7 @@ export default async function OmOssPage() {
                   Handla <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
+              )}
             </div>
           </div>
         </section>

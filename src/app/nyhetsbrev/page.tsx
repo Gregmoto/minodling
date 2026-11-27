@@ -5,11 +5,14 @@ import { getNavUser } from "@/lib/nav-user";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { NewsletterSignupForm } from "./NewsletterSignupForm";
+import { siteConfig } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Nyhetsbrev – Minodling",
   description:
-    "Prenumerera på Minodlings nyhetsbrev och få odlingstips, nyheter från butiken och säsongsråd direkt i din inkorg.",
+    siteConfig.shopEnabled
+      ? "Prenumerera på Minodlings nyhetsbrev och få odlingstips, nyheter från butiken och säsongsråd direkt i din inkorg."
+      : "Prenumerera på Minodlings nyhetsbrev och få odlingstips, guider och säsongsråd direkt i din inkorg.",
 };
 
 const BENEFITS = [
@@ -18,11 +21,14 @@ const BENEFITS = [
     title: "Odlingstips & säsongsråd",
     desc: "Veckans bästa tips anpassade efter säsong – vad du bör så, plantera och skörda just nu.",
   },
-  {
-    icon: ShoppingBag,
-    title: "Nyheter från butiken",
-    desc: "Få reda på nya produkter, kampanjer och exklusiva erbjudanden för prenumeranter.",
-  },
+  // Butiksnyheter nämns bara när butiken är öppen (SHOP_ENABLED)
+  ...(siteConfig.shopEnabled
+    ? [{
+        icon: ShoppingBag,
+        title: "Nyheter från butiken",
+        desc: "Få reda på nya produkter, kampanjer och exklusiva erbjudanden för prenumeranter.",
+      }]
+    : []),
   {
     icon: BookOpen,
     title: "Guider och inspiration",
@@ -61,7 +67,9 @@ export default async function NyhetsbrevPage() {
               Odlingstips direkt i din inkorg
             </h1>
             <p className="text-lg text-green-100 mb-10 leading-relaxed">
-              Prenumerera gratis och få säsongsanpassade tips, nyheter från butiken och inspiration från odlingscommunity varje vecka.
+              {siteConfig.shopEnabled
+                ? "Prenumerera gratis och få säsongsanpassade tips, nyheter från butiken och inspiration från odlingscommunity varje vecka."
+                : "Prenumerera gratis och få säsongsanpassade tips, guider och inspiration från odlingscommunity varje vecka."}
             </p>
 
             <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-6">

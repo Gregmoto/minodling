@@ -10,6 +10,7 @@ import prisma from "@/lib/prisma";
 import { createClient } from "@/lib/supabase/server";
 import { getNavUser } from "@/lib/nav-user";
 import { getSettings } from "@/lib/settings";
+import { siteConfig } from "@/lib/config";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { NewsletterSignupForm } from "@/app/nyhetsbrev/NewsletterSignupForm";
@@ -22,10 +23,14 @@ import { TopBar } from "./_home/TopBar";
 export const metadata: Metadata = {
   title: "Minodling – Odla smartare från frö till skörd",
   description:
-    "Sveriges odlingscommunity med AI-hjälp. Identifiera växter, diagnostisera problem, planera odlingen och handla fröer. Alltid gratis.",
+    siteConfig.shopEnabled
+      ? "Sveriges odlingscommunity med AI-hjälp. Identifiera växter, diagnostisera problem, planera odlingen och handla fröer. Alltid gratis."
+      : "Sveriges odlingscommunity med AI-hjälp. Identifiera växter, diagnostisera problem och planera odlingen. Alltid gratis.",
   openGraph: {
     title: "Minodling – Odla smartare från frö till skörd",
-    description: "Community, AI-växtanalys, odlingskalender och butik – allt för din odling.",
+    description: siteConfig.shopEnabled
+      ? "Community, AI-växtanalys, odlingskalender och butik – allt för din odling."
+      : "Community, AI-växtanalys och odlingskalender – allt för din odling.",
     images: [{ url: "/og-image.jpg", width: 1200, height: 630 }],
   },
 };
@@ -107,13 +112,15 @@ const getHomeData = unstable_cache(
         select:  { id: true, title: true, slug: true, excerpt: true, imageUrl: true, category: true, difficultyLevel: true },
       }).catch(() => []),
 
-      // Featured butiksprodukter
-      prisma.shopProduct.findMany({
-        where:   { isActive: true, isFeatured: true },
-        orderBy: { createdAt: "desc" },
-        take:    8,
-        select:  { id: true, name: true, slug: true, price: true, compareAtPrice: true, imageUrl: true, shortDescription: true },
-      }).catch(() => []),
+      // Featured butiksprodukter (hoppas över när butiken är dold)
+      siteConfig.shopEnabled
+        ? prisma.shopProduct.findMany({
+            where:   { isActive: true, isFeatured: true },
+            orderBy: { createdAt: "desc" },
+            take:    8,
+            select:  { id: true, name: true, slug: true, price: true, compareAtPrice: true, imageUrl: true, shortDescription: true },
+          }).catch(() => [])
+        : Promise.resolve([]),
 
       // Statistik
       Promise.all([
@@ -252,7 +259,8 @@ export default async function HomePage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-cream-50">
-      <TopBar freeShippingThreshold={freeShippingThreshold} />
+      {/* Fraktremsan hör till butiken och visas bara när den är öppen */}
+      {siteConfig.shopEnabled && <TopBar freeShippingThreshold={freeShippingThreshold} />}
       <Navbar user={navUser} />
 
       <main className="flex-1 px-3 pb-5 sm:px-5">
@@ -508,7 +516,7 @@ export default async function HomePage() {
           )}
 
           {/* ══ 6. BUTIK (när det finns utvalda produkter) ═══════════ */}
-          {shopProducts.length > 0 && (
+          {siteConfig.shopEnabled && shopProducts.length > 0 && (
             <>
               <SectionHead
                 eyebrow="Butiken"
@@ -644,7 +652,11 @@ export default async function HomePage() {
             <div>
               <span className="text-[13px] font-semibold uppercase tracking-[0.06em]">Gratis nyhetsbrev</span>
               <h2 className="my-2 text-[34px] sm:text-[44px]">Odlingstips direkt i din inkorg</h2>
-              <p className="text-base">Säsongsanpassade tips, nyheter från butiken och inspiration – varje vecka.</p>
+              <p className="text-base">
+                {siteConfig.shopEnabled
+                  ? "Säsongsanpassade tips, nyheter från butiken och inspiration – varje vecka."
+                  : "Säsongsanpassade tips, guider och inspiration – varje vecka."}
+              </p>
             </div>
             <div className="flex w-full flex-none flex-col gap-2 lg:w-[420px]">
               <NewsletterSignupForm source="homepage" variant="pill" />
@@ -663,7 +675,7 @@ export default async function HomePage() {
                     { label: "Odla hemma",        href: "/guider" },
                     { label: "Grönsaker",         href: "/vaxtdatabas?kategori=grönsaker" },
                     { label: "Odlingsguide",      href: "/guider" },
-                    { label: "Frön",              href: "/butik" },
+                    ...(siteConfig.shopEnabled ? [{ label: "Frön", href: "/butik" }] : []),
                     { label: "Växter",            href: "/vaxtdatabas" },
                     { label: "Balkongodling",     href: "/guider?q=balkong" },
                     { label: "Odlingskalender",   href: "/odlingskalender" },
@@ -688,9 +700,11 @@ export default async function HomePage() {
                 <p>
                   I vår <strong>community</strong> möts svenska odlare för att dela tips, ställa frågor och inspirera varandra. Du hittar också vår <strong>odlingskalender</strong> med säsongsanpassade uppgifter, påminnelser och en personlig odlingsdagbok.
                 </p>
+                {siteConfig.shopEnabled && (
                 <p>
                   I <strong>butiken</strong> hittar du frön, jord, krukor och verktyg för alla typer av odling. Vi erbjuder fri frakt på beställningar över {priceKr(freeShippingThreshold ?? 49900)} och snabb leverans.
                 </p>
+                )}
               </div>
             </div>
           </section>
