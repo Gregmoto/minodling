@@ -10,48 +10,69 @@ const config: Config = {
     extend: {
       // ── Färgpalett ──────────────────────────────────────────────
       colors: {
-        // Varumärkesramp: ljusgrön → bladgrön → teal.
-        // Ljusa steg = badges/ytor, 500 = accentgrön, 700+ = primär teal.
-        green: {
-          50:  "#f2f7ef",
-          100: "#eaf2e6",
-          200: "#c8dcc8",
-          300: "#9cc79b",
-          400: "#6fa96d",
-          500: "#4f8f4e",   // accentgrön (logotypens "Odling")
-          600: "#3d7a3c",
-          700: "#1e5450",   // primär teal (logotypens "Min")
-          800: "#143b38",
-          900: "#0e2b29",
-          950: "#071a19",
-        },
+        // Bento-paletten (designriktning 1a, 2026-11-27).
+        // Ljus kräm, mörk "bläck"-grön text, mossgrönt som primärfärg och
+        // tomatrött för de viktigaste knapparna. Skalorna behåller sina namn så
+        // att alla sidor och admin följer med utan att varje klass skrivs om.
 
-        // Sage – varma neutraler: kantlinjer, dämpad text, ytor
-        sage: {
+        // Neutral skala: varm i stället för Tailwinds kalla grå.
+        // 600 = dämpad text (#5c6b60), 900 = bläck (#1c2a20).
+        gray: {
           50:  "#faf8f2",
-          100: "#efebe0",
-          200: "#e4e0d4",   // kantlinje
-          300: "#c9c3b2",
-          400: "#a8a392",
-          500: "#8a9184",
-          600: "#5c6b60",   // dämpad text
-          700: "#47534a",
-          800: "#363f38",
-          900: "#22302a",   // brödtext
+          100: "#f1eee5",
+          200: "#e5e1d4",
+          300: "#d0cbbb",
+          400: "#a3a291",
+          500: "#7a8276",
+          600: "#5c6b60",
+          700: "#43524a",
+          800: "#2c3d31",
+          900: "#1c2a20",
+          950: "#121c15",
         },
 
-        // Harvest – terrakotta-accent
+        // Mossgrön ramp. 700 = primärfärgen #4a7c59, 100 = "Lätt" (#dcebd4).
+        green: {
+          50:  "#eef5ea",
+          100: "#dcebd4",
+          200: "#c6dcc3",
+          300: "#a5c6a9",
+          400: "#7fa98a",
+          500: "#62916f",
+          600: "#558a65",
+          700: "#4a7c59",
+          800: "#3b6448",
+          900: "#2c4b36",
+          950: "#1c2a20",
+        },
+
+        // Sage – neutraler med grön ton: kantlinjer, dämpad text, ytor
+        sage: {
+          50:  "#f7f5ee",
+          100: "#ece8dc",
+          200: "#e0dccd",
+          300: "#c6c2b0",
+          400: "#a3a492",
+          500: "#84907f",
+          600: "#5c6b60",   // dämpad text
+          700: "#46554a",
+          800: "#2c3d31",   // chips i mörka block
+          900: "#1c2a20",   // bläck
+        },
+
+        // Harvest – tomatrött. 500 = CTA (#e8553e, mörk text ovanpå),
+        // 200 = persika (#ffd0b8), 700 = sektionsetiketter (#b8402c).
         harvest: {
-          50:  "#fdf3ec",
-          100: "#f7e8dc",
-          200: "#f0d0b6",
-          300: "#e4ae85",
-          400: "#d68a55",
-          500: "#c4682f",   // accent
-          600: "#a85a28",
-          700: "#8c4a21",
-          800: "#713c1d",
-          900: "#5c321b",
+          50:  "#fff4ef",
+          100: "#ffe3d6",
+          200: "#ffd0b8",
+          300: "#f9ab8f",
+          400: "#f17e64",
+          500: "#e8553e",
+          600: "#cf4631",
+          700: "#b8402c",
+          800: "#8f2f1f",
+          900: "#6b2418",
         },
 
         // Earth – varma jordtoner
@@ -68,28 +89,36 @@ const config: Config = {
           900: "#573830",
         },
 
-        // Cream – bakgrunder
+        // Cream – bakgrunder. 50 = sidans bakgrund, 100 = kortens hover.
         cream: {
-          50:  "#f7f5ef",   // sidans primära bakgrund
-          100: "#fdfcf8",
-          200: "#f2efe4",
-          300: "#eae5d5",
-          400: "#ded7c2",
-          500: "#cfc6ac",
+          50:  "#f4f1e6",
+          100: "#fbfaf4",
+          200: "#ece8da",
+          300: "#e3decd",
+          400: "#d6cfba",
+          500: "#c7bea4",
         },
 
-        // Forest – djup teal
+        // Forest – mörka block
         forest: {
-          600: "#1e5450",
-          700: "#163f3c",
-          800: "#0e2b29",
+          600: "#2c3d31",
+          700: "#22332a",
+          800: "#1c2a20",
         },
+
+        // Svårighetsgrader och bildytor ur designen
+        level: {
+          easy:   "#dcebd4",
+          medium: "#ffe3c2",
+          hard:   "#ffd0c6",
+        },
+        placeholder: "#e4ebdc",
       },
 
       // ── Typografi ────────────────────────────────────────────────
       fontFamily: {
-        sans:    ["var(--font-karla)", "system-ui", "sans-serif"],
-        display: ["var(--font-poppins)", "system-ui", "sans-serif"],
+        sans:    ["var(--font-dm-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-bricolage)", "system-ui", "sans-serif"],
       },
       fontSize: {
         "2xs": ["0.65rem", { lineHeight: "1rem" }],
@@ -97,9 +126,9 @@ const config: Config = {
 
       // ── Radier ───────────────────────────────────────────────────
       borderRadius: {
-        "2xl":  "1rem",      // 16px – cards
-        "3xl":  "1.5rem",    // 24px
-        "4xl":  "2rem",      // 32px
+        "2xl":  "1.25rem",   // 20px – små kort
+        "3xl":  "1.5rem",    // 24px – kort
+        "4xl":  "1.75rem",   // 28px – stora block
         pill:   "9999px",    // buttons pill-style
       },
 
@@ -110,8 +139,8 @@ const config: Config = {
         card:         "0 1px 3px rgba(0,0,0,0.05), 0 4px 16px rgba(0,0,0,0.05)",
         "card-hover": "0 4px 20px rgba(0,0,0,0.10), 0 8px 32px rgba(0,0,0,0.06)",
         "inner-sm":   "inset 0 1px 3px rgba(0,0,0,0.07)",
-        green:        "0 4px 14px rgba(30,84,80,0.20)",
-        harvest:      "0 4px 14px rgba(196,104,47,0.22)",
+        green:        "0 4px 14px rgba(74,124,89,0.22)",
+        harvest:      "0 4px 14px rgba(232,85,62,0.25)",
       },
 
       // ── Animationer ──────────────────────────────────────────────
@@ -142,10 +171,10 @@ const config: Config = {
       // ── Bakgrunder ───────────────────────────────────────────────
       backgroundImage: {
         "gradient-radial":  "radial-gradient(var(--tw-gradient-stops))",
-        "gradient-nature":  "linear-gradient(135deg, #eaf2e6 0%, #f7f5ef 50%, #fdfcf8 100%)",
-        "gradient-green":   "linear-gradient(135deg, #4f8f4e 0%, #1e5450 100%)",
-        "gradient-harvest": "linear-gradient(135deg, #c4682f 0%, #8c4a21 100%)",
-        "gradient-hero":    "linear-gradient(135deg, #eaf2e6 0%, #f7f5ef 40%, #fdfcf8 70%, #faf8f2 100%)",
+        "gradient-nature":  "linear-gradient(135deg, #eef5ea 0%, #f4f1e6 100%)",
+        "gradient-green":   "linear-gradient(135deg, #558a65 0%, #3b6448 100%)",
+        "gradient-harvest": "linear-gradient(135deg, #e8553e 0%, #b8402c 100%)",
+        "gradient-hero":    "linear-gradient(135deg, #eef5ea 0%, #f4f1e6 100%)",
       },
 
       // ── Spacing extras ───────────────────────────────────────────

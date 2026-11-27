@@ -18,18 +18,18 @@ export function AdminTable<T>({ columns, rows, emptyMessage = "Inga rader hittad
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-sage-100 bg-gray-50">
+          <tr className="border-b border-gray-200">
             {columns.map((col) => (
               <th
                 key={col.key}
-                className={cn("text-left px-4 py-3 font-medium text-gray-600 whitespace-nowrap", col.className)}
+                className={cn("text-left px-4 py-3 text-xs font-semibold uppercase tracking-[0.06em] text-gray-600 whitespace-nowrap", col.className)}
               >
                 {col.label}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-sage-100">
+        <tbody className="divide-y divide-gray-100">
           {rows.length === 0 ? (
             <tr>
               <td colSpan={columns.length} className="px-4 py-12 text-center text-gray-400">
@@ -38,7 +38,7 @@ export function AdminTable<T>({ columns, rows, emptyMessage = "Inga rader hittad
             </tr>
           ) : (
             rows.map((row, i) => (
-              <tr key={i} className="hover:bg-gray-50 transition-colors">
+              <tr key={i} className="hover:bg-cream-100 transition-colors">
                 {columns.map((col) => (
                   <td key={col.key} className={cn("px-4 py-3", col.className)}>
                     {col.render(row)}

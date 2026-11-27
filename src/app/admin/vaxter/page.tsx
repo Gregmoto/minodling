@@ -114,7 +114,7 @@ export default async function VaxterPage({
                     <div className="flex items-center gap-2">
                       <Link
                         href={`/admin/vaxter/${plant.id}/redigera`}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-900 bg-level-easy hover:bg-green-200 rounded-full transition-colors"
                       >
                         Redigera
                       </Link>

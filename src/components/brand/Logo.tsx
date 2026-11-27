@@ -11,18 +11,19 @@ type Tone = "default" | "inverse";
 const WORDMARK_VIEWBOX = "42 -821 5423 1116";
 
 const TONES: Record<Tone, { min: string; odling: string }> = {
-  default: { min: "#1e5450", odling: "#4f8f4e" },
-  inverse: { min: "#f7f5ef", odling: "#7fbf7c" },
+  // Bento: bläck + mossgrönt på ljust, kräm + persika på mörkt
+  default: { min: "#1c2a20", odling: "#4a7c59" },
+  inverse: { min: "#f4f1e6", odling: "#ffd0b8" },
 };
 
 /** Groddmärket – används som favicon, app-ikon och bredvid ordbilden. */
 export function BrandMark({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
-      <rect width="100" height="100" rx="24" fill="#1e5450" />
-      <path d="M50 84 V50" stroke="#f7f5ef" strokeWidth="10" strokeLinecap="round" />
-      <path d="M51 58C51 38 40 22 20 18C16 40 29 55 51 58Z" fill="#f7f5ef" />
-      <path d="M49 58C49 38 60 22 80 18C84 40 71 55 49 58Z" fill="#7fbf7c" />
+      <rect width="100" height="100" rx="28" fill="#4a7c59" />
+      <path d="M50 84 V50" stroke="#f4f1e6" strokeWidth="10" strokeLinecap="round" />
+      <path d="M51 58C51 38 40 22 20 18C16 40 29 55 51 58Z" fill="#f4f1e6" />
+      <path d="M49 58C49 38 60 22 80 18C84 40 71 55 49 58Z" fill="#ffd0b8" />
     </svg>
   );
 }

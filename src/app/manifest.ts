@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description:      "Tips, guider och community för odling i Sverige",
     start_url:        "/",
     display:          "standalone",
-    background_color: "#ffffff",
+    background_color: "#f4f1e6",
     theme_color:      "#4A7C59",
     icons: [
       {

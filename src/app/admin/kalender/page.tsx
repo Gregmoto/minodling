@@ -170,7 +170,7 @@ export default async function KalenderPage({
                       )}
                       <Link
                         href={`/admin/kalender/${entry.id}/redigera`}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-900 bg-level-easy hover:bg-green-200 rounded-full transition-colors"
                       >
                         <Pencil className="h-3 w-3" /> Redigera
                       </Link>

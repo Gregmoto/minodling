@@ -3,10 +3,7 @@ export const revalidate = 120;
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  Sprout, Users, MessageSquare, Leaf, BookOpen, ArrowRight,
-  Heart, Calendar, Stethoscope, Camera, ShoppingBag, Scan,
-  CheckCircle2, TrendingUp, Mail, ChevronRight, Flower2,
-  BellRing, Plus, Star,
+  BookOpen, Check, Heart, MessageSquare, ShoppingBag,
 } from "lucide-react";
 import { unstable_cache } from "next/cache";
 import prisma from "@/lib/prisma";
@@ -17,10 +14,8 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { NewsletterSignupForm } from "@/app/nyhetsbrev/NewsletterSignupForm";
 import { Avatar } from "@/components/ui/Avatar";
-import { Badge } from "@/components/ui/Badge";
 import { formatRelativeDate } from "@/lib/utils";
 import { TopBar } from "./_home/TopBar";
-import { PlantsScroll } from "./_home/PlantsScroll";
 
 // ── Metadata ──────────────────────────────────────────────────────
 
@@ -42,11 +37,19 @@ const MONTHS_SV = [
   "juli","augusti","september","oktober","november","december",
 ];
 
-const TASK_COLORS: Record<string, { bg: string; text: string; dot: string }> = {
-  sådd:      { bg: "bg-green-50",  text: "text-green-800",  dot: "bg-green-500"  },
-  plantering:{ bg: "bg-blue-50",   text: "text-blue-800",   dot: "bg-blue-500"   },
-  skörd:     { bg: "bg-amber-50",  text: "text-amber-800",  dot: "bg-amber-500"  },
-  skötsel:   { bg: "bg-purple-50", text: "text-purple-800", dot: "bg-purple-500" },
+// Uppgiftstyper i odlingskalendern, som chips i Bento-paletten
+const TASK_CHIPS: Record<string, string> = {
+  sådd:       "bg-level-easy",
+  plantering: "bg-green-200",
+  skörd:      "bg-level-medium",
+  skötsel:    "bg-harvest-200",
+};
+
+// Svårighetsgrad som i designen: Lätt / Medel / Avancerad
+const DIFFICULTY: Record<string, { label: string; className: string }> = {
+  easy:   { label: "Lätt",      className: "bg-level-easy" },
+  medium: { label: "Medel",     className: "bg-level-medium" },
+  hard:   { label: "Avancerad", className: "bg-level-hard" },
 };
 
 // ── Cachade queries ───────────────────────────────────────────────
@@ -178,18 +181,33 @@ function priceKr(öre: number) {
   return Math.round(öre / 100).toLocaleString("sv-SE") + " kr";
 }
 
-// ── Sektionsrubrik ────────────────────────────────────────────────
+// ── Byggstenar i Bento-griden ─────────────────────────────────────
 
-function SectionLabel({ icon: Icon, text, color = "text-green-700" }: {
-  icon: React.ElementType; text: string; color?: string;
+/** Rubrikrad som spänner hela griden: etikett, rubrik, ingress och länk. */
+function SectionHead({
+  eyebrow, title, lead, href, linkText,
+}: {
+  eyebrow: string; title: string; lead?: string; href?: string; linkText?: string;
 }) {
   return (
-    <div className={`flex items-center gap-2 mb-1 ${color}`}>
-      <Icon className="h-4 w-4" />
-      <span className="text-xs font-bold uppercase tracking-wider">{text}</span>
+    <div className="col-span-12 flex flex-col gap-3 px-2 pb-1 pt-8 sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:pt-7">
+      <div>
+        <span className="eyebrow">{eyebrow}</span>
+        <h2 className="mt-2 text-[34px] sm:text-[44px]">{title}</h2>
+        {lead && <p className="mt-1.5 text-base text-gray-600">{lead}</p>}
+      </div>
+      {href && linkText && (
+        <Link href={href} className="shrink-0 font-semibold hover:underline">
+          {linkText} →
+        </Link>
+      )}
     </div>
   );
 }
+
+/** Vitt Bento-kort med hover som i designen. */
+const tile =
+  "group rounded-3xl bg-white transition-colors hover:bg-cream-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900";
 
 // ══════════════════════════════════════════════════════════════════
 //  SIDA
@@ -217,973 +235,467 @@ export default async function HomePage() {
     heroStatsVisible,
   } = data;
 
-  return (
-    <div className="flex min-h-screen flex-col bg-white">
-      {/* ── Topbar ──────────────────────────────────────────────── */}
-      <TopBar freeShippingThreshold={freeShippingThreshold} />
+  const tools = [
+    { href: "/vaxtidentifiering", label: "Identifiera växt", desc: "Ladda upp ett foto och få artbestämning på sekunder", ai: true },
+    { href: "/vaxtdiagnos",       label: "Växtdiagnos",      desc: "Vad är fel på min växt? Välj symptom och få diagnos", ai: true },
+    { href: "/odlingskalender",   label: "Odlingskalender",  desc: "Vad kan du göra just nu? Säsongsanpassade tips",      ai: false },
+    { href: "/vaxtdatabas",       label: "Växtdatabas",      desc: `${plantCount}+ växter med odlingstips, tider och skötsel`, ai: false },
+  ];
 
-      {/* ── Navbar ──────────────────────────────────────────────── */}
+  const aiSteps = [
+    { title: "Ladda upp foto",  desc: "Ta en bild på växten eller välj från galleriet" },
+    { title: "AI analyserar",   desc: "Vår AI identifierar art, symptom och problem" },
+    { title: "Få svar direkt",  desc: "Artnamn, åtgärdsplan och produktrekommendationer" },
+  ];
+
+  const hasCommunity = popularPosts.length > 0 || memberImages.length > 0;
+
+  return (
+    <div className="flex min-h-screen flex-col bg-cream-50">
+      <TopBar freeShippingThreshold={freeShippingThreshold} />
       <Navbar user={navUser} />
 
-      <main className="flex-1">
+      <main className="flex-1 px-3 pb-5 sm:px-5">
+        <div className="mx-auto grid max-w-7xl grid-cols-12 gap-3.5">
 
-        {/* ════════════════════════════════════════════════════════
-            1. HERO
-        ════════════════════════════════════════════════════════ */}
-        <section className="relative overflow-hidden bg-gradient-to-br from-[#f2f7ef] via-[#fdfcf8] to-[#f2efe4]">
-          {/* Dekor */}
-          <div className="pointer-events-none absolute inset-0">
-            <div className="absolute -top-24 -right-24 h-96 w-96 rounded-full bg-green-200/30 blur-3xl" />
-            <div className="absolute bottom-0 -left-16 h-64 w-64 rounded-full bg-amber-200/25 blur-2xl" />
-          </div>
-
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
-            <div className="flex items-center gap-12 lg:gap-20">
-
-              {/* ── Text-kolumn ── */}
-              <div className="flex-1 min-w-0">
-                {/* Badge */}
-                <div className="inline-flex items-center gap-2 rounded-full bg-green-100 border border-green-200 px-4 py-1.5 text-sm font-medium text-green-800 mb-6">
-                  <Sprout className="h-4 w-4" />
-                  Sveriges odlingscommunity
-                </div>
-
-                {/* Rubrik */}
-                <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold text-gray-900 leading-tight tracking-tight mb-5">
-                  Odla smartare –<br />
-                  <span className="text-green-600">från frö till skörd</span>
-                </h1>
-
-                <p className="text-lg text-gray-600 leading-relaxed mb-8 max-w-xl">
-                  Planera din odling med AI-hjälp, identifiera växter, diagnos­tisera problem och hitta inspiration i vår community.
-                </p>
-
-                {/* CTA */}
-                <div className="flex flex-wrap gap-3">
-                  {navUser ? (
-                    <Link
-                      href="/min-odling"
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-semibold text-sm transition-colors shadow-sm"
-                    >
-                      <Sprout className="h-4 w-4" /> Min odling
-                    </Link>
-                  ) : (
-                    <Link
-                      href="/auth/register"
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-semibold text-sm transition-colors shadow-sm"
-                    >
-                      Kom igång – gratis <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  )}
-                  <Link
-                    href="/vaxtidentifiering"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl border-2 border-gray-200 bg-white hover:border-green-300 hover:bg-green-50 text-gray-700 font-semibold text-sm transition-all"
-                  >
-                    <Camera className="h-4 w-4 text-green-600" /> Identifiera växt
-                  </Link>
-                </div>
-
-                {/* Social proof */}
-                {heroStatsVisible && (
-                  <div className="hidden sm:flex items-center gap-6 mt-8">
-                    {[
-                      { value: plantCount,  label: "växter i databasen" },
-                      { value: userCount,   label: "aktiva odlare" },
-                      { value: guideCount,  label: "guider" },
-                    ].map((s) => s.value > 0 ? (
-                      <div key={s.label}>
-                        <p className="text-xl font-bold text-gray-900">{s.value.toLocaleString("sv-SE")}+</p>
-                        <p className="text-xs text-gray-500">{s.label}</p>
-                      </div>
-                    ) : null)}
-                  </div>
-                )}
-              </div>
-
-              {/* ── Illustration-kolumn ── */}
-              <div className="hidden lg:flex shrink-0 w-[420px] items-center justify-center select-none relative">
-                {/* Foto med rounded corners + shadow */}
-                <div className="relative w-full h-[500px] rounded-3xl overflow-hidden shadow-2xl ring-1 ring-black/5">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/hero-plant-2.jpg"
-                    alt="Rödbetsplanta som växer i trädgården"
-                    className="w-full h-full object-cover object-center"
-                    loading="eager"
-                    fetchPriority="high"
-                  />
-                  {/* Gradient – tona in mot höger bakgrund */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#fdfcf8]/50 pointer-events-none" />
-                  {/* Gradient – tona in nerifrån */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#f2f7ef]/60 via-transparent to-transparent pointer-events-none" />
-                </div>
-
-                {/* Floating card: AI-identifiering (övre högra hörnet) */}
-                <div className="absolute top-6 -right-5 bg-white rounded-2xl shadow-xl px-4 py-3 border border-gray-100/80 flex items-center gap-3 min-w-[172px]">
-                  <div className="h-9 w-9 rounded-xl bg-green-100 flex items-center justify-center shrink-0 text-base">🌿</div>
-                  <div>
-                    <p className="text-xs font-bold text-gray-900 leading-tight">AI-identifiering</p>
-                    <p className="text-[10px] text-gray-400 mt-0.5">Foto → Växtnamn</p>
-                    <span className="inline-block mt-1 text-[9px] font-semibold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">
-                      Plant.id · AI ✓
-                    </span>
-                  </div>
-                </div>
-
-                {/* Floating card: Växtdiagnos (vänster mitten) */}
-                <div className="absolute top-[42%] -left-5 bg-white rounded-2xl shadow-xl px-4 py-3 border border-gray-100/80 flex items-center gap-3 min-w-[160px]">
-                  <div className="h-9 w-9 rounded-xl bg-orange-100 flex items-center justify-center shrink-0 text-base">🔍</div>
-                  <div>
-                    <p className="text-xs font-bold text-gray-900 leading-tight">Växtdiagnos</p>
-                    <p className="text-[10px] text-gray-400 mt-0.5">Symptom → Åtgärd</p>
-                    <span className="inline-block mt-1 text-[9px] font-semibold text-orange-600 bg-orange-100 px-2 py-0.5 rounded-full">
-                      Gratis · Snabbt
-                    </span>
-                  </div>
-                </div>
-
-                {/* Badge: Rödbeta · 94% (nedre höger) */}
-                <div className="absolute bottom-10 -right-4 bg-white rounded-full shadow-xl px-4 py-2.5 border border-gray-100/80 flex items-center gap-2.5">
-                  <div className="h-7 w-7 rounded-full bg-green-100 flex items-center justify-center text-sm shrink-0">✓</div>
-                  <span className="text-sm font-semibold text-green-700 whitespace-nowrap">Rödbeta · 94%</span>
-                </div>
-              </div>
-
+          {/* ══ 1. HERO ══════════════════════════════════════════════ */}
+          <section className="col-span-12 flex flex-col gap-[22px] rounded-4xl bg-green-700 p-7 text-white sm:p-12 lg:col-span-7">
+            <span className="self-start rounded-full bg-cream-50 px-3.5 py-[7px] text-[13px] font-semibold text-gray-900">
+              Sveriges odlingscommunity
+            </span>
+            <h1 className="text-[48px] leading-[0.92] text-white sm:text-[64px] xl:text-[80px]">
+              Odla smartare – från frö till{" "}
+              <span className="text-harvest-200">skörd</span>
+            </h1>
+            <p className="max-w-[540px] text-lg leading-[1.55] text-green-50">
+              Planera din odling med AI-hjälp, identifiera växter, diagnos­tisera problem och hitta
+              inspiration i vår community.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              {navUser ? (
+                <Link href="/min-odling" className="btn-tomato">Min odling</Link>
+              ) : (
+                <Link href="/auth/register" className="btn-tomato">Kom igång – gratis</Link>
+              )}
+              <Link href="/vaxtidentifiering" className="btn-outline-light">Identifiera växt</Link>
             </div>
-          </div>
-
-          {/* ── Hero Quick links ─────────────────────────────────── */}
-          <div className="relative border-t border-gray-100 bg-white/70 backdrop-blur-sm">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="grid grid-cols-3 divide-x divide-gray-100">
+            {heroStatsVisible && (
+              <dl className="mt-auto flex flex-wrap gap-x-8 gap-y-3 border-t border-white/20 pt-5">
                 {[
-                  {
-                    href: "/vaxtidentifiering",
-                    emoji: "📸",
-                    label: "Identifiera växt",
-                    sub:   "Ladda upp ett foto",
-                  },
-                  {
-                    href: "/vaxtdiagnos",
-                    emoji: "🦠",
-                    label: "Vad är fel?",
-                    sub:   "Diagnos på sekunder",
-                  },
-                  {
-                    href: "/min-odling",
-                    emoji: "🌱",
-                    label: "Min odling",
-                    sub:   "Din personliga logg",
-                  },
-                ].map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:gap-3 px-4 py-4 sm:px-6 sm:py-5 hover:bg-green-50/70 transition-colors group text-center sm:text-left"
-                  >
-                    <span className="text-2xl sm:text-xl leading-none">{item.emoji}</span>
-                    <div>
-                      <p className="text-sm font-semibold text-gray-900 group-hover:text-green-700 transition-colors">
-                        {item.label}
-                      </p>
-                      <p className="text-xs text-gray-400 hidden sm:block">{item.sub}</p>
-                    </div>
-                  </Link>
+                  { value: plantCount, label: "växter i databasen" },
+                  { value: userCount,  label: "odlare" },
+                  { value: guideCount, label: "guider" },
+                ].filter((s) => s.value > 0).map((s) => (
+                  <div key={s.label}>
+                    <dt className="sr-only">{s.label}</dt>
+                    <dd className="font-display text-2xl font-extrabold tracking-tight">
+                      {s.value.toLocaleString("sv-SE")}+
+                      <span className="ml-2 font-sans text-sm font-medium tracking-normal text-green-100">{s.label}</span>
+                    </dd>
+                  </div>
                 ))}
-              </div>
+              </dl>
+            )}
+          </section>
+
+          <div className="relative col-span-12 min-h-[320px] overflow-hidden rounded-4xl bg-[#cfdcc8] sm:min-h-[420px] lg:col-span-5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/hero-plant-2.jpg"
+              alt="Rödbetsplanta som växer i trädgården"
+              className="absolute inset-0 h-full w-full object-cover"
+              loading="eager"
+              fetchPriority="high"
+            />
+            <div className="absolute bottom-[18px] left-[18px] flex items-center gap-3 rounded-[18px] bg-white px-4 py-3.5 shadow-[0_10px_30px_rgba(0,0,0,.18)]">
+              <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-green-700 text-white">
+                <Check className="h-4 w-4" strokeWidth={3} />
+              </span>
+              <span className="flex flex-col">
+                <span className="text-base font-bold">Rödbeta · 94%</span>
+                <span className="text-xs text-gray-600">AI-identifiering · Plant.id</span>
+              </span>
             </div>
           </div>
-        </section>
 
-        {/* ════════════════════════════════════════════════════════
-            2. SNABBFUNKTIONER
-        ════════════════════════════════════════════════════════ */}
-        <section className="py-14 sm:py-20 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="mb-8">
-              <SectionLabel icon={Sprout} text="Verktyg" />
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">Allt du behöver för din odling</h2>
+          {/* ══ 2. VERKTYG ═══════════════════════════════════════════ */}
+          <SectionHead eyebrow="Verktyg" title="Allt du behöver för din odling" />
+
+          {tools.map((t) => (
+            <Link
+              key={t.href}
+              href={t.href}
+              className={`${tile} col-span-12 flex flex-col gap-2.5 p-6 sm:col-span-6 lg:col-span-3`}
+            >
+              {t.ai && (
+                <span className="self-start rounded-full bg-harvest-200 px-2.5 py-[3px] text-xs font-bold">AI</span>
+              )}
+              <h3 className="text-[22px] tracking-[-0.02em]">{t.label}</h3>
+              <p className="text-[15px] leading-normal text-gray-600">{t.desc}</p>
+              <span className="mt-auto pt-1 text-sm font-semibold text-green-700">Öppna →</span>
+            </Link>
+          ))}
+
+          {/* ══ 3. PERSONLIG ODLINGSPLAN + AI ═══════════════════════ */}
+          {navUser && userHomeData ? (
+            <section className="col-span-12 flex flex-col gap-5 rounded-4xl bg-gray-900 p-7 text-white sm:p-9 lg:col-span-7">
+              <span className="eyebrow text-harvest-200">Min odling</span>
+              <h2 className="text-[30px] leading-[1.02] text-white sm:text-[38px]">
+                Hej, {navUser.displayName ?? navUser.username}!
+              </h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-3xl bg-gray-800 p-5">
+                  <p className="mb-3 text-sm font-semibold text-harvest-200">Kommande påminnelser</p>
+                  {userHomeData.reminders.length > 0 ? (
+                    <ul className="space-y-2.5">
+                      {userHomeData.reminders.map((r) => (
+                        <li key={r.id}>
+                          <p className="text-[15px] font-medium leading-tight">{r.title}</p>
+                          <p className="mt-0.5 text-xs text-gray-300">
+                            {new Date(r.dueDate).toLocaleDateString("sv-SE", { day: "numeric", month: "short" })}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-gray-300">Inga kommande påminnelser</p>
+                  )}
+                  <Link href="/paminnelser" className="mt-4 inline-block text-sm font-semibold hover:underline">
+                    Hantera påminnelser →
+                  </Link>
+                </div>
+                <div className="rounded-3xl bg-gray-800 p-5">
+                  <p className="mb-3 text-sm font-semibold text-harvest-200">Dina växter</p>
+                  {userHomeData.diaries.length > 0 ? (
+                    <ul className="space-y-2.5">
+                      {userHomeData.diaries.map((d) => (
+                        <li key={d.id}>
+                          <Link href={`/dagbok/${d.id}`} className="block hover:underline">
+                            <span className="block text-[15px] font-medium leading-tight">{d.title}</span>
+                            <span className="text-xs text-gray-300">{d.customPlantName ?? d.plant?.name ?? "Okänd växt"}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-gray-300">Inga växter tillagda än</p>
+                  )}
+                  <Link href="/dagbok/ny" className="mt-4 inline-block text-sm font-semibold hover:underline">
+                    Lägg till växt →
+                  </Link>
+                </div>
+              </div>
+              <div className="mt-auto flex flex-wrap gap-2.5">
+                <Link href="/min-odling" className="btn-tomato px-[26px] py-3.5">Till min odling</Link>
+                <Link href="/min-odling/vaxtproblem" className="btn-outline-light px-[26px] py-[12.5px]">Växtproblem-logg</Link>
+              </div>
+            </section>
+          ) : (
+            <section className="col-span-12 flex flex-col gap-3.5 rounded-4xl bg-gray-900 p-7 text-white sm:p-9 lg:col-span-7">
+              <span className="eyebrow text-harvest-200">Personlig odlingsplan</span>
+              <h2 className="text-[30px] leading-[1.02] text-white sm:text-[38px]">
+                Skapa konto och få din personliga odlingsplan
+              </h2>
+              <p className="text-base leading-[1.55] text-gray-200">
+                Spara dina växter, sätt upp påminnelser, logga odlingsdagbok och få AI-hjälp med dina
+                växtproblem. Alltid gratis.
+              </p>
+              <ul className="flex flex-wrap gap-2">
+                {["Odlingsdagbok", "Påminnelser", "AI-diagnos", "Växthistorik"].map((f) => (
+                  <li key={f} className="rounded-full bg-gray-800 px-3.5 py-2 text-sm font-medium">{f}</li>
+                ))}
+              </ul>
+              <div className="mt-auto flex flex-wrap gap-2.5 pt-2">
+                <Link href="/auth/register" className="btn-tomato px-[26px] py-3.5">Skapa gratis konto</Link>
+                <Link href="/auth/login" className="btn-outline-light px-[26px] py-[12.5px]">Logga in</Link>
+              </div>
+            </section>
+          )}
+
+          <section className="col-span-12 flex flex-col gap-3 rounded-4xl bg-harvest-200 p-7 sm:p-8 lg:col-span-5">
+            <span className="eyebrow text-harvest-800">AI-driven växtanalys</span>
+            <h2 className="text-[30px] leading-[1.05] tracking-[-0.03em]">Få hjälp direkt med din växt</h2>
+            <ol>
+              {aiSteps.map((s, i) => (
+                <li key={s.title} className="grid grid-cols-[40px_minmax(0,1fr)] gap-3 border-t-[1.5px] border-[#f2b394] py-2.5">
+                  <span className="font-display text-2xl font-extrabold">{i + 1}</span>
+                  <span className="flex flex-col gap-0.5">
+                    <span className="text-base font-semibold">{s.title}</span>
+                    <span className="text-sm leading-[1.45]">{s.desc}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-auto flex flex-wrap gap-2">
+              <Link href="/vaxtidentifiering" className="btn-ink py-3 text-[15px]">Identifiera växt</Link>
+              <Link href="/vaxtdiagnos" className="btn-outline-ink text-[15px]">Växtdiagnos</Link>
             </div>
+          </section>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
-                {
-                  href:  "/vaxtidentifiering",
-                  icon:  Scan,
-                  label: "Identifiera växt",
-                  desc:  "Ladda upp ett foto och få artbestämning på sekunder",
-                  bg:    "from-green-50 to-emerald-50",
-                  iconBg:"bg-green-100",
-                  iconC: "text-green-700",
-                  badge: "AI",
-                },
-                {
-                  href:  "/vaxtdiagnos",
-                  icon:  Stethoscope,
-                  label: "Växtdiagnos",
-                  desc:  "Vad är fel på min växt? Välj symptom och få diagnos",
-                  bg:    "from-amber-50 to-orange-50",
-                  iconBg:"bg-amber-100",
-                  iconC: "text-amber-700",
-                  badge: "AI",
-                },
-                {
-                  href:  "/odlingskalender",
-                  icon:  Calendar,
-                  label: "Odlingskalender",
-                  desc:  "Vad kan du göra just nu? Säsongsanpassade tips",
-                  bg:    "from-blue-50 to-sky-50",
-                  iconBg:"bg-blue-100",
-                  iconC: "text-blue-700",
-                  badge: null,
-                },
-                {
-                  href:  "/vaxtdatabas",
-                  icon:  Leaf,
-                  label: "Växtdatabas",
-                  desc:  `${plantCount}+ växter med odlingstips, tider och skötsel`,
-                  bg:    "from-sage-50 to-green-50",
-                  iconBg:"bg-sage-100",
-                  iconC: "text-sage-700",
-                  badge: null,
-                },
-              ].map((c) => (
+          {/* ══ 4. ODLINGSKALENDER (när det finns tips för månaden) ═══ */}
+          {calendarTips.length > 0 && (
+            <>
+              <SectionHead
+                eyebrow="Odlingskalender"
+                title={`Vad gör du i ${monthName}?`}
+                lead="Säsongsanpassade tips just nu"
+                href="/odlingskalender"
+                linkText="Hela kalendern"
+              />
+              {calendarTips.map((tip) => {
+                const chip = TASK_CHIPS[tip.taskType?.toLowerCase() ?? ""] ?? "bg-cream-50";
+                return (
+                  <Link
+                    key={tip.id}
+                    href={tip.slug ? `/odlingskalender/${tip.slug}` : "/odlingskalender"}
+                    className={`${tile} col-span-12 flex flex-col gap-2 p-5 sm:col-span-6 lg:col-span-4`}
+                  >
+                    {tip.taskType && (
+                      <span className={`self-start rounded-full px-2.5 py-[3px] text-xs font-semibold capitalize ${chip}`}>
+                        {tip.taskType}
+                      </span>
+                    )}
+                    <h3 className="text-xl tracking-[-0.02em]">{tip.title}</h3>
+                    {tip.category && <p className="text-sm text-gray-600">{tip.category}</p>}
+                  </Link>
+                );
+              })}
+            </>
+          )}
+
+          {/* ══ 5. POPULÄRA VÄXTER ═══════════════════════════════════ */}
+          <SectionHead
+            eyebrow="Växtdatabasen"
+            title="Populära växter"
+            lead={`Odlingstips, såningstider och skötselråd för ${plantCount}+ växter`}
+            href="/vaxtdatabas"
+            linkText="Se alla växter"
+          />
+
+          {plants.length > 0 ? (
+            plants.map((p) => {
+              const diff = DIFFICULTY[p.difficultyLevel ?? ""] ?? null;
+              return (
                 <Link
-                  key={c.href}
-                  href={c.href}
-                  className={`relative flex flex-col gap-3 p-5 sm:p-6 rounded-2xl bg-gradient-to-br ${c.bg} border border-white/80 hover:shadow-md hover:-translate-y-0.5 transition-all group`}
+                  key={p.id}
+                  href={`/vaxtdatabas/${p.slug}`}
+                  className={`${tile} col-span-6 flex flex-col gap-2 rounded-[20px] p-3.5 sm:col-span-4 lg:col-span-2`}
                 >
-                  {c.badge && (
-                    <span className="absolute top-3 right-3 text-[10px] font-bold px-1.5 py-0.5 rounded bg-green-600 text-white">
-                      {c.badge}
+                  <div className="aspect-square overflow-hidden rounded-[14px] bg-placeholder">
+                    {p.imageUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={p.imageUrl}
+                        alt={p.name}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    )}
+                  </div>
+                  <span className="text-[15px] font-semibold">{p.name}</span>
+                  {diff && (
+                    <span className={`self-start rounded-full px-[9px] py-[3px] text-xs font-semibold ${diff.className}`}>
+                      {diff.label}
                     </span>
                   )}
-                  <div className={`h-10 w-10 rounded-xl ${c.iconBg} flex items-center justify-center`}>
-                    <c.icon className={`h-5 w-5 ${c.iconC}`} />
-                  </div>
-                  <div>
-                    <p className="font-bold text-gray-900 group-hover:text-green-700 transition-colors mb-1">
-                      {c.label}
+                </Link>
+              );
+            })
+          ) : (
+            <p className="col-span-12 rounded-3xl bg-white p-10 text-center text-gray-600">
+              Inga växter i databasen än.
+            </p>
+          )}
+
+          {/* ══ 6. BUTIK (när det finns utvalda produkter) ═══════════ */}
+          {shopProducts.length > 0 && (
+            <>
+              <SectionHead
+                eyebrow="Butiken"
+                title="Säsongens produkter"
+                lead={`Fri frakt på order över ${priceKr(freeShippingThreshold ?? 49900)}`}
+                href="/butik"
+                linkText="Gå till butiken"
+              />
+              {shopProducts.slice(0, 4).map((p) => {
+                const onSale = p.compareAtPrice && p.compareAtPrice > p.price;
+                return (
+                  <Link
+                    key={p.id}
+                    href={`/butik/produkt/${p.slug}`}
+                    className={`${tile} col-span-6 flex flex-col gap-2.5 p-4 lg:col-span-3`}
+                  >
+                    <div className="relative aspect-square overflow-hidden rounded-2xl bg-placeholder">
+                      {p.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={p.imageUrl} alt={p.name} loading="lazy" className="h-full w-full object-cover" />
+                      ) : (
+                        <ShoppingBag className="absolute inset-0 m-auto h-10 w-10 text-green-300" />
+                      )}
+                      {onSale && (
+                        <span className="absolute left-2.5 top-2.5 rounded-full bg-harvest-500 px-2.5 py-[3px] text-xs font-bold">REA</span>
+                      )}
+                    </div>
+                    <h3 className="line-clamp-2 px-1 text-lg tracking-[-0.02em]">{p.name}</h3>
+                    <p className="mt-auto px-1 pb-1 text-[15px] font-semibold">
+                      {priceKr(p.price)}
+                      {onSale && p.compareAtPrice && (
+                        <span className="ml-2 text-sm font-normal text-gray-500 line-through">{priceKr(p.compareAtPrice)}</span>
+                      )}
                     </p>
-                    <p className="text-xs text-gray-500 leading-relaxed line-clamp-2">{c.desc}</p>
+                  </Link>
+                );
+              })}
+            </>
+          )}
+
+          {/* ══ 7. GUIDER ════════════════════════════════════════════ */}
+          {guides.length > 0 && (
+            <>
+              <SectionHead
+                eyebrow="Guider & kunskap"
+                title="Lär dig odla"
+                lead="Steg-för-steg-guider från erfarna odlare"
+                href="/guider"
+                linkText="Se alla guider"
+              />
+              {guides.map((g) => (
+                <Link
+                  key={g.id}
+                  href={`/guider/${g.slug}`}
+                  className={`${tile} col-span-12 flex flex-col gap-2.5 p-4 sm:col-span-6 lg:col-span-3`}
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-placeholder">
+                    {g.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={g.imageUrl}
+                        alt={g.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <BookOpen className="absolute inset-0 m-auto h-10 w-10 text-green-300" aria-hidden />
+                    )}
                   </div>
-                  <div className="flex items-center gap-1 text-xs font-medium text-green-700 mt-auto">
-                    Öppna <ArrowRight className="h-3 w-3" />
-                  </div>
+                  {g.category && (
+                    <span className="mx-1 self-start rounded-full bg-cream-50 px-2.5 py-[3px] text-xs font-semibold">
+                      {g.category}
+                    </span>
+                  )}
+                  <h3 className="px-1 text-xl tracking-[-0.02em]">{g.title}</h3>
+                  {g.excerpt && (
+                    <p className="line-clamp-3 px-1 text-sm leading-normal text-gray-600">{g.excerpt}</p>
+                  )}
+                  <span className="mt-auto px-1 pb-1 text-sm font-semibold text-green-700">Läs guide →</span>
                 </Link>
               ))}
-            </div>
-          </div>
-        </section>
+            </>
+          )}
 
-        {/* ════════════════════════════════════════════════════════
-            3. MIN ODLING (personlig sektion)
-        ════════════════════════════════════════════════════════ */}
-        <section className="py-14 sm:py-20 bg-[#f2f7ef]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {navUser && userHomeData ? (
-              /* INLOGGAD */
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <SectionLabel icon={Sprout} text="Min odling" />
-                    <h2 className="text-2xl font-bold text-gray-900">
-                      Hej, {navUser.displayName ?? navUser.username}! 👋
-                    </h2>
-                  </div>
-                  <Link
-                    href="/min-odling"
-                    className="hidden sm:flex items-center gap-1 text-sm text-green-700 font-medium hover:text-green-800"
-                  >
-                    Se allt <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {/* Påminnelser */}
-                  <div className="bg-white rounded-2xl border border-gray-100 p-5 col-span-1">
-                    <div className="flex items-center gap-2 mb-4">
-                      <BellRing className="h-4 w-4 text-amber-600" />
-                      <p className="text-sm font-semibold text-gray-800">Kommande påminnelser</p>
-                    </div>
-                    {userHomeData.reminders.length > 0 ? (
-                      <ul className="space-y-3">
-                        {userHomeData.reminders.map((r) => (
-                          <li key={r.id} className="flex items-start gap-3">
-                            <div className="h-2 w-2 rounded-full bg-amber-400 mt-1.5 shrink-0" />
-                            <div>
-                              <p className="text-sm text-gray-700 font-medium leading-tight">{r.title}</p>
-                              <p className="text-xs text-gray-400 mt-0.5">
-                                {new Date(r.dueDate).toLocaleDateString("sv-SE", { day: "numeric", month: "short" })}
-                              </p>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-sm text-gray-400">Inga kommande påminnelser</p>
-                    )}
-                    <Link
-                      href="/paminnelser"
-                      className="mt-4 inline-flex items-center gap-1 text-xs text-green-700 font-medium hover:underline"
-                    >
-                      Hantera påminnelser <ChevronRight className="h-3 w-3" />
-                    </Link>
-                  </div>
-
-                  {/* Dina växter */}
-                  <div className="bg-white rounded-2xl border border-gray-100 p-5 col-span-1">
-                    <div className="flex items-center gap-2 mb-4">
-                      <Leaf className="h-4 w-4 text-green-600" />
-                      <p className="text-sm font-semibold text-gray-800">Dina växter</p>
-                    </div>
-                    {userHomeData.diaries.length > 0 ? (
-                      <ul className="space-y-3">
-                        {userHomeData.diaries.map((d) => (
-                          <Link key={d.id} href={`/dagbok/${d.id}`} className="flex items-center gap-3 group">
-                            <div className="h-8 w-8 rounded-xl bg-green-100 flex items-center justify-center shrink-0">
-                              <Sprout className="h-4 w-4 text-green-600" />
-                            </div>
-                            <div>
-                              <p className="text-sm text-gray-700 font-medium group-hover:text-green-700 transition-colors line-clamp-1">
-                                {d.title}
-                              </p>
-                              <p className="text-xs text-gray-400">
-                                {d.customPlantName ?? "Okänd växt"}
-                              </p>
-                            </div>
-                          </Link>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-sm text-gray-400">Inga växter tillagda än</p>
-                    )}
-                    <Link
-                      href="/dagbok/ny"
-                      className="mt-4 inline-flex items-center gap-1 text-xs text-green-700 font-medium hover:underline"
-                    >
-                      <Plus className="h-3 w-3" /> Lägg till växt
-                    </Link>
-                  </div>
-
-                  {/* Snabbåtgärder */}
-                  <div className="bg-white rounded-2xl border border-gray-100 p-5">
-                    <p className="text-sm font-semibold text-gray-800 mb-4">Snabbåtgärder</p>
-                    <div className="space-y-2">
-                      {[
-                        { href: "/dagbok/ny",          icon: Plus,       label: "Lägg till växt" },
-                        { href: "/vaxtdiagnos",         icon: Stethoscope, label: "Diagnos på min växt" },
-                        { href: "/vaxtidentifiering",   icon: Camera,     label: "Identifiera växt" },
-                        { href: "/min-odling/vaxtproblem", icon: CheckCircle2, label: "Växtproblem-logg" },
-                      ].map((a) => (
-                        <Link
-                          key={a.href}
-                          href={a.href}
-                          className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-green-50 transition-colors group"
-                        >
-                          <div className="h-7 w-7 rounded-lg bg-green-100 flex items-center justify-center shrink-0">
-                            <a.icon className="h-3.5 w-3.5 text-green-700" />
-                          </div>
-                          <span className="text-sm text-gray-700 group-hover:text-green-700 transition-colors font-medium">
-                            {a.label}
-                          </span>
-                          <ChevronRight className="h-3.5 w-3.5 text-gray-300 ml-auto" />
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              /* EJ INLOGGAD */
-              <div className="rounded-3xl bg-gradient-to-br from-green-600 to-green-700 px-6 py-12 sm:px-12 sm:py-16 text-white overflow-hidden relative">
-                <div className="absolute top-0 right-0 h-64 w-64 rounded-full bg-white/5 blur-2xl -translate-y-1/2 translate-x-1/3 pointer-events-none" />
-                <div className="relative max-w-xl">
-                  <div className="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/20 px-3 py-1 text-xs font-medium text-green-100 mb-5">
-                    <Sprout className="h-3.5 w-3.5" /> Personlig odlingsplan
-                  </div>
-                  <h2 className="text-2xl sm:text-3xl font-bold mb-3 leading-tight">
-                    Skapa konto och få din personliga odlingsplan
-                  </h2>
-                  <p className="text-green-100 mb-6 leading-relaxed">
-                    Spara dina växter, sätt upp påminnelser, logga odlingsdagbok och få AI-hjälp med dina växtproblem. Alltid gratis.
-                  </p>
-                  <div className="flex items-center gap-4 mb-6">
-                    {[
-                      "Odlingsdagbok",
-                      "Påminnelser",
-                      "AI-diagnos",
-                      "Växthistorik",
-                    ].map((f) => (
-                      <div key={f} className="flex items-center gap-1.5 text-sm text-green-100">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-green-300 shrink-0" />
-                        {f}
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex flex-wrap gap-3">
-                    <Link
-                      href="/auth/register"
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white text-green-700 font-semibold text-sm hover:bg-green-50 transition-colors"
-                    >
-                      Skapa gratis konto <ArrowRight className="h-4 w-4" />
-                    </Link>
-                    <Link
-                      href="/auth/login"
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl border border-white/30 text-white font-medium text-sm hover:bg-white/10 transition-colors"
-                    >
-                      Logga in
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* ════════════════════════════════════════════════════════
-            4. VÄXTDATABAS PREVIEW
-        ════════════════════════════════════════════════════════ */}
-        <section className="py-14 sm:py-20 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-end justify-between mb-6">
-              <div>
-                <SectionLabel icon={Leaf} text="Växtdatabasen" />
-                <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">Populära växter</h2>
-                <p className="text-sm text-gray-500 mt-1">
-                  Odlingstips, såningstider och skötselråd för {plantCount}+ växter
-                </p>
-              </div>
-              <Link
-                href="/vaxtdatabas"
-                className="hidden sm:flex items-center gap-1 text-sm text-green-700 font-semibold hover:text-green-800 transition-colors shrink-0"
-              >
-                Se alla växter <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-
-            {plants.length > 0 ? (
-              <PlantsScroll plants={plants} />
-            ) : (
-              <div className="text-center py-10 text-gray-400">
-                <Leaf className="h-10 w-10 mx-auto mb-2 opacity-30" />
-                <p>Inga växter i databasen än.</p>
-              </div>
-            )}
-
-            <div className="mt-6 sm:hidden text-center">
-              <Link href="/vaxtdatabas" className="text-sm text-green-700 font-semibold hover:underline">
-                Se alla växter →
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* ════════════════════════════════════════════════════════
-            5. ODLINGSKALENDER
-        ════════════════════════════════════════════════════════ */}
-        {calendarTips.length > 0 && (
-          <section className="py-14 sm:py-20 bg-[#f2f7ef]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex items-end justify-between mb-6">
-                <div>
-                  <SectionLabel icon={Calendar} text="Odlingskalender" />
-                  <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
-                    Vad gör du i {monthName}?
-                  </h2>
-                  <p className="text-sm text-gray-500 mt-1">Säsongsanpassade tips just nu</p>
-                </div>
-                <Link
-                  href="/odlingskalender"
-                  className="hidden sm:flex items-center gap-1 text-sm text-green-700 font-semibold hover:text-green-800 shrink-0"
-                >
-                  Hela kalendern <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {calendarTips.map((tip) => {
-                  const key  = tip.taskType?.toLowerCase() ?? "";
-                  const col  = TASK_COLORS[key] ?? { bg: "bg-gray-50", text: "text-gray-700", dot: "bg-gray-400" };
-                  return (
-                    <Link
-                      key={tip.id}
-                      href={tip.slug ? `/odlingskalender/${tip.slug}` : "/odlingskalender"}
-                      className="flex items-start gap-3 p-4 rounded-2xl bg-white border border-gray-100 hover:border-green-200 hover:shadow-sm transition-all group"
-                    >
-                      <div className={`h-8 w-8 rounded-xl ${col.bg} flex items-center justify-center shrink-0`}>
-                        <div className={`h-2.5 w-2.5 rounded-full ${col.dot}`} />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-gray-800 group-hover:text-green-700 transition-colors line-clamp-1">
-                          {tip.title}
-                        </p>
-                        {tip.category && (
-                          <span className={`text-[11px] font-medium ${col.text} capitalize`}>{tip.category}</span>
-                        )}
-                      </div>
-                      <ChevronRight className="h-4 w-4 text-gray-300 group-hover:text-green-500 shrink-0 mt-0.5" />
-                    </Link>
-                  );
-                })}
-              </div>
-
-              <div className="mt-6 sm:hidden text-center">
-                <Link href="/odlingskalender" className="text-sm text-green-700 font-semibold hover:underline">
-                  Se hela kalendern →
-                </Link>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* ════════════════════════════════════════════════════════
-            6. AI-SEKTION (prominent)
-        ════════════════════════════════════════════════════════ */}
-        <section className="py-14 sm:py-20 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="rounded-3xl bg-gradient-to-br from-[#1e5450] to-[#0e2b29] overflow-hidden">
-              <div className="grid lg:grid-cols-2 gap-0">
-                {/* Text */}
-                <div className="p-8 sm:p-12 flex flex-col justify-center">
-                  <div className="inline-flex items-center gap-2 rounded-full bg-green-500/20 border border-green-500/30 px-3 py-1 text-xs font-semibold text-green-300 mb-5 w-fit">
-                    <span className="h-1.5 w-1.5 rounded-full bg-green-400 animate-pulse" />
-                    AI-driven växtanalys
-                  </div>
-                  <h2 className="text-2xl sm:text-3xl font-bold text-white mb-3 leading-tight">
-                    Få hjälp direkt med din växt
-                  </h2>
-                  <p className="text-green-100/80 leading-relaxed mb-8">
-                    Ladda upp ett foto och låt vår AI identifiera växten eller hitta vad som är fel. Snabbt, enkelt och utan att du behöver vara expert.
-                  </p>
-                  <div className="space-y-3 mb-8">
-                    {[
-                      { icon: Camera,     text: "Identifiera okänd växt direkt från bild" },
-                      { icon: Stethoscope, text: "Diagnos och behandlingsplan för sjuka växter" },
-                      { icon: CheckCircle2, text: "Spara resultaten i din personliga logg" },
-                    ].map((f) => (
-                      <div key={f.text} className="flex items-start gap-3 text-sm text-green-100/90">
-                        <f.icon className="h-4 w-4 text-green-400 shrink-0 mt-0.5" />
-                        {f.text}
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex flex-wrap gap-3">
-                    <Link
-                      href="/vaxtidentifiering"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-green-500 hover:bg-green-400 text-white font-semibold text-sm transition-colors"
-                    >
-                      <Camera className="h-4 w-4" /> Identifiera växt
-                    </Link>
-                    <Link
-                      href="/vaxtdiagnos"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 text-white font-medium text-sm transition-colors"
-                    >
-                      <Stethoscope className="h-4 w-4" /> Växtdiagnos
-                    </Link>
-                  </div>
-                </div>
-
-                {/* Visuell panel */}
-                <div className="relative p-8 sm:p-10 flex items-center justify-center bg-gradient-to-br from-green-800/20 to-transparent lg:border-l border-white/10">
-                  <div className="space-y-3 w-full max-w-xs">
-                    {[
-                      {
-                        emoji: "📸",
-                        step: "Steg 1",
-                        title: "Ladda upp foto",
-                        desc: "Ta en bild på växten eller välj från galleriet",
-                        done: true,
-                      },
-                      {
-                        emoji: "🔍",
-                        step: "Steg 2",
-                        title: "AI analyserar",
-                        desc: "Vår AI identifierar art, symptom och problem",
-                        done: true,
-                      },
-                      {
-                        emoji: "✅",
-                        step: "Steg 3",
-                        title: "Få svar direkt",
-                        desc: "Artnamn, åtgärdsplan och produktrekommendationer",
-                        done: false,
-                      },
-                    ].map((s, i) => (
-                      <div
-                        key={i}
-                        className={`flex gap-3 p-4 rounded-2xl border ${
-                          s.done
-                            ? "bg-white/10 border-white/15"
-                            : "bg-green-500/15 border-green-500/30"
-                        }`}
-                      >
-                        <span className="text-xl leading-none">{s.emoji}</span>
-                        <div>
-                          <p className="text-[10px] font-semibold text-green-400 uppercase tracking-wider mb-0.5">
-                            {s.step}
-                          </p>
-                          <p className="text-sm font-semibold text-white">{s.title}</p>
-                          <p className="text-xs text-green-200/70 mt-0.5">{s.desc}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ════════════════════════════════════════════════════════
-            7. BUTIK PREVIEW
-        ════════════════════════════════════════════════════════ */}
-        {shopProducts.length > 0 && (
-          <section className="py-14 sm:py-20 bg-[#f2f7ef]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex items-end justify-between mb-6">
-                <div>
-                  <SectionLabel icon={ShoppingBag} text="Butiken" color="text-amber-700" />
-                  <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">Säsongens produkter</h2>
-                  <p className="text-sm text-gray-500 mt-1">
-                    Fri frakt på order över {priceKr(freeShippingThreshold ?? 49900)}
-                  </p>
-                </div>
-                <Link
-                  href="/butik"
-                  className="hidden sm:flex items-center gap-1 text-sm text-green-700 font-semibold hover:text-green-800 shrink-0"
-                >
-                  Gå till butik <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                {shopProducts.map((p) => {
-                  const pKr    = priceKr(p.price);
-                  const wasKr  = p.compareAtPrice ? priceKr(p.compareAtPrice) : null;
-                  const onSale = p.compareAtPrice && p.compareAtPrice > p.price;
-                  return (
-                    <Link
-                      key={p.id}
-                      href={`/butik/produkt/${p.slug}`}
-                      className="group flex flex-col rounded-2xl border border-gray-100 bg-white hover:border-green-200 hover:shadow-md transition-all overflow-hidden"
-                    >
-                      <div className="aspect-square bg-gray-50 overflow-hidden relative">
-                        {p.imageUrl ? (
-                          <img
-                            src={p.imageUrl}
-                            alt={p.name}
-                            loading="lazy"
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
-                            <ShoppingBag className="h-10 w-10 text-gray-200" />
-                          </div>
-                        )}
-                        {onSale && (
-                          <span className="absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500 text-white">
-                            REA
-                          </span>
-                        )}
-                      </div>
-                      <div className="p-3 flex flex-col flex-1">
-                        <p className="text-sm font-semibold text-gray-800 group-hover:text-green-700 transition-colors line-clamp-2 leading-tight mb-1">
-                          {p.name}
-                        </p>
-                        {p.shortDescription && (
-                          <p className="text-xs text-gray-400 line-clamp-1 mb-2">{p.shortDescription}</p>
-                        )}
-                        <div className="flex items-center gap-2 mt-auto">
-                          <span className="text-sm font-bold text-gray-900">{pKr}</span>
-                          {wasKr && (
-                            <span className="text-xs text-gray-400 line-through">{wasKr}</span>
-                          )}
-                        </div>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-
-              <div className="mt-8 text-center">
-                <Link
-                  href="/butik"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white border border-gray-200 hover:border-green-300 hover:bg-green-50 text-gray-800 font-semibold text-sm transition-all"
-                >
-                  <ShoppingBag className="h-4 w-4 text-green-600" />
-                  Se hela butiken
-                </Link>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* ════════════════════════════════════════════════════════
-            8. COMMUNITY
-        ════════════════════════════════════════════════════════ */}
-        <section className="py-14 sm:py-20 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid lg:grid-cols-2 gap-12">
-
-              {/* Populära inlägg */}
-              <div>
-                <SectionLabel icon={TrendingUp} text="Community" />
-                <div className="flex items-end justify-between mb-5">
-                  <h2 className="text-2xl font-bold text-gray-900">Heta diskussioner</h2>
-                  <Link href="/forum" className="hidden sm:flex items-center gap-1 text-sm text-green-700 font-medium hover:text-green-800">
-                    Se forum <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-
-                {popularPosts.length > 0 ? (
-                  <div className="divide-y divide-gray-100 rounded-2xl border border-gray-100 overflow-hidden">
+          {/* ══ 8. COMMUNITY (visas bara när det finns innehåll) ══════ */}
+          {hasCommunity && (
+            <>
+              <SectionHead eyebrow="Community" title="Från odlarna" href="/forum" linkText="Se forum" />
+              {popularPosts.length > 0 && (
+                <section className={`col-span-12 rounded-4xl bg-white p-4 sm:p-6 ${memberImages.length > 0 ? "lg:col-span-7" : ""}`}>
+                  <h3 className="px-2 pb-2 text-[22px] tracking-[-0.02em]">Heta diskussioner</h3>
+                  <ol>
                     {popularPosts.map((post, i) => (
-                      <Link
-                        key={post.id}
-                        href={`/forum/${post.id}`}
-                        className="flex items-start gap-4 p-4 hover:bg-green-50/50 transition-colors group bg-white"
-                      >
-                        <span className="text-lg font-bold text-gray-200 w-6 shrink-0 leading-tight mt-0.5 font-mono">
-                          {i + 1}
-                        </span>
-                        <div className="flex-1 min-w-0">
-                          {post.category && (
-                            <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-green-100 text-green-700 mb-1">
-                              {post.category}
+                      <li key={post.id} className="border-t-[1.5px] border-cream-50 first:border-t-0">
+                        <Link href={`/forum/${post.id}`} className="flex items-start gap-4 rounded-2xl p-3 transition-colors hover:bg-cream-100">
+                          <span className="w-6 shrink-0 font-display text-2xl font-extrabold text-green-700">{i + 1}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="line-clamp-2 font-semibold">{post.title}</span>
+                            <span className="mt-1 flex items-center gap-3 text-xs text-gray-600">
+                              <span className="flex items-center gap-1.5">
+                                <Avatar src={post.author.avatarUrl} fallback={post.author.username} size="xs" />
+                                @{post.author.username}
+                              </span>
+                              <span className="flex items-center gap-0.5"><Heart className="h-3 w-3" /> {post.likesCount}</span>
+                              <span className="flex items-center gap-0.5"><MessageSquare className="h-3 w-3" /> {post.commentsCount}</span>
+                              <span>{formatRelativeDate(post.createdAt)}</span>
                             </span>
-                          )}
-                          <h3 className="text-sm font-semibold text-gray-900 group-hover:text-green-700 transition-colors line-clamp-2">
-                            {post.title}
-                          </h3>
-                          <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-400">
-                            <div className="flex items-center gap-1.5">
-                              <Avatar src={post.author.avatarUrl} fallback={post.author.username} size="xs" />
-                              <span>@{post.author.username}</span>
-                            </div>
-                            <span className="flex items-center gap-0.5">
-                              <Heart className="h-3 w-3" /> {post.likesCount}
-                            </span>
-                            <span className="flex items-center gap-0.5">
-                              <MessageSquare className="h-3 w-3" /> {post.commentsCount}
-                            </span>
-                            <span>{formatRelativeDate(post.createdAt)}</span>
-                          </div>
-                        </div>
-                        {post.imageUrl && (
-                          <img
-                            src={post.imageUrl}
-                            alt=""
-                            className="h-12 w-12 rounded-xl object-cover shrink-0 hidden sm:block"
-                            loading="lazy"
-                          />
-                        )}
-                      </Link>
+                          </span>
+                        </Link>
+                      </li>
                     ))}
-                  </div>
-                ) : (
-                  <div className="rounded-2xl border border-dashed border-gray-200 p-10 text-center">
-                    <MessageSquare className="h-8 w-8 text-gray-200 mx-auto mb-2" />
-                    <p className="text-sm text-gray-400">Inga inlägg ännu – bli den första!</p>
-                    <Link href="/auth/register" className="mt-3 inline-block text-sm text-green-700 font-medium hover:underline">
-                      Skapa konto
-                    </Link>
-                  </div>
-                )}
-
-                <div className="mt-4 sm:hidden">
-                  <Link href="/forum" className="text-sm text-green-700 font-semibold hover:underline">
-                    Se alla diskussioner →
-                  </Link>
-                </div>
-              </div>
-
-              {/* Bildflöde */}
-              <div>
-                <SectionLabel icon={Flower2} text="Från trädgårdarna" />
-                <div className="flex items-end justify-between mb-5">
-                  <h2 className="text-2xl font-bold text-gray-900">Från trädgårdarna</h2>
-                  <Link href="/forum" className="hidden sm:flex items-center gap-1 text-sm text-green-700 font-medium hover:text-green-800">
-                    Se forum <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-                {memberImages.length > 0 ? (
+                  </ol>
+                </section>
+              )}
+              {memberImages.length > 0 && (
+                <section className={`col-span-12 rounded-4xl bg-green-700 p-4 sm:p-6 ${popularPosts.length > 0 ? "lg:col-span-5" : ""}`}>
+                  <h3 className="px-2 pb-3 text-[22px] tracking-[-0.02em] text-white">Från trädgårdarna</h3>
                   <div className="grid grid-cols-3 gap-2">
                     {memberImages.map((post) => (
-                      <Link key={post.id} href={`/forum/${post.id}`} className="group relative aspect-square">
-                        <div className="w-full h-full rounded-2xl overflow-hidden bg-sage-100">
-                          <img
-                            src={post.imageUrl!}
-                            alt={post.title}
-                            loading="lazy"
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                        </div>
-                        <div className="absolute inset-0 rounded-2xl bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
-                          <div className="flex items-center gap-1.5">
-                            <Avatar src={post.author.avatarUrl} fallback={post.author.username} size="xs" />
-                            <span className="text-white text-[10px] font-medium">@{post.author.username}</span>
-                          </div>
-                        </div>
+                      <Link key={post.id} href={`/forum/${post.id}`} className="aspect-square overflow-hidden rounded-2xl bg-green-800">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={post.imageUrl!} alt={post.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 hover:scale-105" />
                       </Link>
                     ))}
                   </div>
-                ) : (
-                  <div className="rounded-2xl border border-dashed border-gray-200 p-10 text-center">
-                    <Flower2 className="h-8 w-8 text-gray-200 mx-auto mb-2" />
-                    <p className="text-sm text-gray-400">Inga bilder ännu – var den första!</p>
-                  </div>
-                )}
-              </div>
+                </section>
+              )}
+            </>
+          )}
+
+          {/* ══ 9. NYHETSBREV ════════════════════════════════════════ */}
+          <section className="col-span-12 mt-3.5 flex flex-col gap-6 rounded-4xl bg-harvest-500 p-7 sm:p-10 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:px-11">
+            <div>
+              <span className="text-[13px] font-semibold uppercase tracking-[0.06em]">Gratis nyhetsbrev</span>
+              <h2 className="my-2 text-[34px] sm:text-[44px]">Odlingstips direkt i din inkorg</h2>
+              <p className="text-base">Säsongsanpassade tips, nyheter från butiken och inspiration – varje vecka.</p>
             </div>
-          </div>
-        </section>
+            <div className="flex w-full flex-none flex-col gap-2 lg:w-[420px]">
+              <NewsletterSignupForm source="homepage" variant="pill" />
+              <span className="pl-3.5 text-[13px]">Inga spam. Avprenumerera när du vill.</span>
+            </div>
+          </section>
 
-        {/* ════════════════════════════════════════════════════════
-            9. GUIDER
-        ════════════════════════════════════════════════════════ */}
-        {guides.length > 0 && (
-          <section className="py-14 sm:py-20 bg-[#f2f7ef]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex items-end justify-between mb-6">
-                <div>
-                  <SectionLabel icon={BookOpen} text="Guider & kunskap" color="text-amber-700" />
-                  <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">Lär dig odla</h2>
-                  <p className="text-sm text-gray-500 mt-1">
-                    Steg-för-steg-guider från erfarna odlare
-                  </p>
+          {/* ══ 10. OM MINODLING (SEO-text) ══════════════════════════ */}
+          <section className="col-span-12 rounded-4xl bg-white p-7 sm:p-10">
+            <div className="grid gap-8 lg:grid-cols-12">
+              <div className="lg:col-span-4">
+                <span className="eyebrow">Om Minodling</span>
+                <h2 className="mt-2 text-[30px]">Din odlingssajt</h2>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {[
+                    { label: "Odla hemma",        href: "/guider" },
+                    { label: "Grönsaker",         href: "/vaxtdatabas?kategori=grönsaker" },
+                    { label: "Odlingsguide",      href: "/guider" },
+                    { label: "Frön",              href: "/butik" },
+                    { label: "Växter",            href: "/vaxtdatabas" },
+                    { label: "Balkongodling",     href: "/guider?q=balkong" },
+                    { label: "Odlingskalender",   href: "/odlingskalender" },
+                    { label: "Växtidentifiering", href: "/vaxtidentifiering" },
+                  ].map((t) => (
+                    <Link key={t.label} href={t.href} className="rounded-full bg-cream-50 px-3 py-1.5 text-sm font-medium transition-colors hover:bg-level-easy">
+                      {t.label}
+                    </Link>
+                  ))}
                 </div>
-                <Link
-                  href="/guider"
-                  className="hidden sm:flex items-center gap-1 text-sm text-green-700 font-semibold hover:text-green-800 shrink-0"
-                >
-                  Alla guider <ArrowRight className="h-4 w-4" />
-                </Link>
               </div>
-
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                {guides.map((g) => (
-                  <Link
-                    key={g.id}
-                    href={`/guider/${g.slug}`}
-                    className="group flex flex-col rounded-2xl border border-gray-100 bg-white hover:border-green-200 hover:shadow-md transition-all overflow-hidden"
-                  >
-                    <div className="aspect-video bg-gradient-to-br from-amber-50 to-green-50 overflow-hidden">
-                      {g.imageUrl ? (
-                        <img
-                          src={g.imageUrl}
-                          alt={g.title}
-                          loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <BookOpen className="h-10 w-10 text-amber-200" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="p-4 flex flex-col flex-1">
-                      {g.category && (
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-green-600 mb-1.5">
-                          {g.category}
-                        </span>
-                      )}
-                      <h3 className="text-sm font-bold text-gray-900 group-hover:text-green-700 transition-colors line-clamp-2 leading-snug mb-2">
-                        {g.title}
-                      </h3>
-                      {g.excerpt && (
-                        <p className="text-xs text-gray-500 line-clamp-2 flex-1">{g.excerpt}</p>
-                      )}
-                      <div className="flex items-center gap-1 text-xs font-semibold text-green-700 mt-3">
-                        Läs guide <ArrowRight className="h-3 w-3" />
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-
-              <div className="mt-6 sm:hidden text-center">
-                <Link href="/guider" className="text-sm text-green-700 font-semibold hover:underline">
-                  Se alla guider →
-                </Link>
+              <div className="space-y-3 text-[15px] leading-relaxed text-gray-700 lg:col-span-8">
+                <p>
+                  <strong>Minodling</strong> är Sveriges ledande community och verktygsplattform för alla som älskar att odla. Oavsett om du odlar grönsaker på balkongen, sköter en stor trädgård eller bara har börjat med ditt första frö hjälper vi dig att lyckas med din odling.
+                </p>
+                <p>
+                  Med vår <strong>AI-drivna växtidentifiering</strong> kan du fotografera en okänd växt och få svar på sekunder. Vår <strong>växtdiagnos</strong> hjälper dig att hitta och åtgärda problem som gula blad, skadedjur eller rotröta – med konkreta steg-för-steg-anvisningar.
+                </p>
+                <p>
+                  <strong>Växtdatabasen</strong> innehåller hundratals växter med såningstider, odlingsguider, skötselråd och tips om vanliga problem. Från tomat och chili till gurka, sallat och örter – allt du behöver för att odla hemma.
+                </p>
+                <p>
+                  I vår <strong>community</strong> möts svenska odlare för att dela tips, ställa frågor och inspirera varandra. Du hittar också vår <strong>odlingskalender</strong> med säsongsanpassade uppgifter, påminnelser och en personlig odlingsdagbok.
+                </p>
+                <p>
+                  I <strong>butiken</strong> hittar du frön, jord, krukor och verktyg för alla typer av odling. Vi erbjuder fri frakt på beställningar över {priceKr(freeShippingThreshold ?? 49900)} och snabb leverans.
+                </p>
               </div>
             </div>
           </section>
-        )}
 
-        {/* ════════════════════════════════════════════════════════
-            10. NYHETSBREV
-        ════════════════════════════════════════════════════════ */}
-        <section className="py-14 sm:py-20 bg-green-700 relative overflow-hidden">
-          <div className="absolute inset-0 pointer-events-none">
-            <div className="absolute top-0 right-0 h-72 w-72 rounded-full bg-green-500/20 blur-3xl -translate-y-1/2 translate-x-1/3" />
-            <div className="absolute bottom-0 left-0 h-48 w-48 rounded-full bg-green-900/30 blur-2xl translate-y-1/2 -translate-x-1/4" />
-          </div>
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl mx-auto text-center">
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-4 py-1.5 text-sm font-medium text-green-100 mb-5">
-                <Mail className="h-4 w-4" /> Gratis nyhetsbrev
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-white mb-3 leading-tight">
-                Odlingstips direkt i din inkorg
-              </h2>
-              <p className="text-green-100 mb-8">
-                Säsongsanpassade tips, nyheter från butiken och inspiration – varje vecka.
-              </p>
-              <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-5 max-w-lg mx-auto">
-                <NewsletterSignupForm source="homepage" />
-                <p className="text-xs text-green-200 mt-3">Inga spam. Avprenumerera när du vill.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ════════════════════════════════════════════════════════
-            11. SEO-TEXT
-        ════════════════════════════════════════════════════════ */}
-        <section className="py-12 sm:py-16 bg-white border-t border-gray-100">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-xl font-bold text-gray-800 mb-4">Om Minodling – din odlingssajt</h2>
-            <div className="prose prose-sm prose-gray max-w-none text-gray-600 leading-relaxed space-y-3">
-              <p>
-                <strong>Minodling</strong> är Sveriges ledande community och verktygsplattform för alla som älskar att odla. Oavsett om du odlar grönsaker på balkongen, sköter en stor trädgård eller bara har börjat med ditt första frö hjälper vi dig att lyckas med din odling.
-              </p>
-              <p>
-                Med vår <strong>AI-drivna växtidentifiering</strong> kan du fotografera en okänd växt och få svar på sekunder. Vår <strong>växtdiagnos</strong> hjälper dig att hitta och åtgärda problem som gula blad, skadedjur eller rotröta – med konkreta steg-för-steg-anvisningar.
-              </p>
-              <p>
-                <strong>Växtdatabasen</strong> innehåller hundratals växter med såningstider, odlingsguider, skötselråd och tips om vanliga problem. Från tomat och chili till gurka, sallat och örter – allt du behöver för att odla hemma.
-              </p>
-              <p>
-                I vår <strong>community</strong> möts svenska odlare för att dela tips, ställa frågor och inspirera varandra. Du hittar också vår <strong>odlingskalender</strong> med säsongsanpassade uppgifter, påminnelser och en personlig odlingsdagbok.
-              </p>
-              <p>
-                I <strong>butiken</strong> hittar du frön, jord, krukor och verktyg för alla typer av odling. Vi erbjuder fri frakt på beställningar över {priceKr(freeShippingThreshold ?? 49900)} och snabb leverans.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2 mt-6">
-              {[
-                { label: "Odla hemma",        href: "/guider" },
-                { label: "Grönsaker",         href: "/vaxtdatabas?kategori=grönsaker" },
-                { label: "Odlingsguide",      href: "/guider" },
-                { label: "Frön",              href: "/butik" },
-                { label: "Växter",            href: "/vaxtdatabas" },
-                { label: "Balkongodling",     href: "/guider?q=balkong" },
-                { label: "Odlingskalender",   href: "/odlingskalender" },
-                { label: "Växtidentifiering", href: "/vaxtidentifiering" },
-              ].map((t) => (
-                <Link
-                  key={t.label}
-                  href={t.href}
-                  className="text-xs px-3 py-1 rounded-full border border-gray-200 text-gray-500 hover:border-green-300 hover:text-green-700 transition-colors"
-                >
-                  {t.label}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
+        </div>
       </main>
 
       <Footer />

@@ -88,15 +88,23 @@ const groups = [
   },
 ];
 
-export function AdminNav() {
+/**
+ * tone="dark": menyn ligger på bläckfärgad yta (adminens sidomeny).
+ * tone="light": på vit/kräm yta.
+ */
+export function AdminNav({ tone = "light" }: { tone?: "light" | "dark" }) {
   const pathname = usePathname();
+  const dark = tone === "dark";
 
   return (
-    <nav className="flex-1 px-3 py-4 overflow-y-auto space-y-4">
+    <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-3 scrollbar-thin">
       {groups.map((group, gi) => (
         <div key={gi}>
           {group.label && (
-            <p className="px-3 mb-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+            <p className={cn(
+              "mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.06em]",
+              dark ? "text-harvest-200" : "text-harvest-700",
+            )}>
               {group.label}
             </p>
           )}
@@ -111,10 +119,12 @@ export function AdminNav() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
+                    "flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium transition-colors",
                     active
-                      ? "bg-green-50 text-green-700"
-                      : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                      ? "bg-harvest-200 text-gray-900"
+                      : dark
+                        ? "text-gray-200 hover:bg-gray-800 hover:text-white"
+                        : "text-gray-700 hover:bg-white hover:text-gray-900"
                   )}
                 >
                   <Icon className="h-4 w-4 shrink-0" />

@@ -15,11 +15,11 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 // ── Stilmap ───────────────────────────────────────────────────────
 
 const variantStyles: Record<NonNullable<CardProps["variant"]>, string> = {
-  default:  "bg-white border border-sage-100 shadow-card",
-  flat:     "bg-white border border-sage-100",
-  outlined: "bg-transparent border-2 border-sage-200",
+  default:  "bg-white border border-black/[0.04]",
+  flat:     "bg-white border border-black/[0.04]",
+  outlined: "bg-transparent border-[1.5px] border-gray-200",
   green:    "bg-green-50 border border-green-100",
-  harvest:  "bg-harvest-50 border border-harvest-100",
+  harvest:  "bg-harvest-200 border border-harvest-200",
 };
 
 const paddingStyles: Record<NonNullable<CardProps["padding"]>, string> = {
@@ -44,9 +44,9 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-2xl",
+        "rounded-3xl",
         variantStyles[variant],
-        hover && "transition-all duration-200 hover:shadow-card-hover hover:-translate-y-0.5 cursor-pointer",
+        hover && "transition-colors duration-200 hover:bg-cream-100 cursor-pointer",
         paddingStyles[padding],
         className,
       )}

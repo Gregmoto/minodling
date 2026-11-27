@@ -26,12 +26,12 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 const variantStyles: Record<NonNullable<ButtonProps["variant"]>, string> = {
   primary:
     "bg-green-700 text-white hover:bg-green-800 active:bg-green-900 " +
-    "focus-visible:ring-green-600 shadow-sm hover:shadow-green",
+    "focus-visible:ring-green-600",
   secondary:
     "bg-green-50 text-green-800 hover:bg-green-100 active:bg-green-200 " +
     "focus-visible:ring-green-300",
   outline:
-    "border-2 border-green-700 text-green-700 bg-transparent " +
+    "border-[1.5px] border-gray-900 text-gray-900 bg-transparent " +
     "hover:bg-green-50 active:bg-green-100 focus-visible:ring-green-400",
   ghost:
     "text-gray-600 hover:bg-sage-50 active:bg-sage-100 " +
@@ -39,12 +39,13 @@ const variantStyles: Record<NonNullable<ButtonProps["variant"]>, string> = {
   danger:
     "bg-red-500 text-white hover:bg-red-600 active:bg-red-700 " +
     "focus-visible:ring-red-400 shadow-sm",
+  // Tomatröd CTA med mörk text, som i Bento-designen
   harvest:
-    "bg-harvest-500 text-white hover:bg-harvest-600 active:bg-harvest-700 " +
-    "focus-visible:ring-harvest-400 shadow-sm hover:shadow-harvest",
+    "bg-harvest-500 text-gray-900 hover:bg-harvest-400 active:bg-harvest-600 " +
+    "focus-visible:ring-harvest-400",
   white:
-    "bg-white text-gray-700 border border-gray-200 " +
-    "hover:bg-gray-50 active:bg-gray-100 focus-visible:ring-gray-300 shadow-xs",
+    "bg-white text-gray-800 border border-gray-200 " +
+    "hover:bg-cream-100 active:bg-gray-100 focus-visible:ring-gray-300",
 };
 
 const sizeStyles: Record<NonNullable<ButtonProps["size"]>, string> = {
@@ -82,13 +83,13 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref,
   ) => {
     const base = [
-      "inline-flex items-center justify-center font-medium",
+      "inline-flex items-center justify-center font-semibold",
       "transition-all duration-150",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
       "disabled:pointer-events-none disabled:opacity-50",
       "active:scale-[0.97]",
       "select-none",
-      pill ? "rounded-pill" : "rounded-xl",
+      pill ? "rounded-pill" : "rounded-2xl",
       fullWidth ? "w-full" : "",
       iconOnly ? iconOnlySizeStyles[size] : sizeStyles[size],
     ].join(" ");

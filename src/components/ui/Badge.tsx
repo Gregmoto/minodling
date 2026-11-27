@@ -32,13 +32,13 @@ const variantStyles: Record<NonNullable<BadgeProps["variant"]>, string> = {
   danger:   "bg-red-100 text-red-600",
   info:     "bg-blue-100 text-blue-700",
   outline:  "border border-sage-200 text-sage-600 bg-transparent",
-  harvest:  "bg-harvest-100 text-harvest-700",
+  harvest:  "bg-harvest-200 text-gray-900",
   premium:  "bg-gradient-to-r from-amber-400 to-orange-400 text-white shadow-sm",
 
   // Svårighetsgrader (odlings- och utmaningskontext)
-  easy:   "bg-green-100 text-green-700",   // Lätt – grön
-  medium: "bg-amber-100 text-amber-700",   // Medel – orange
-  hard:   "bg-red-100   text-red-700",     // Svår – röd
+  easy:   "bg-level-easy   text-gray-900",   // Lätt
+  medium: "bg-level-medium text-gray-900",   // Medel
+  hard:   "bg-level-hard   text-gray-900",   // Avancerad / Svår
 };
 
 const sizeStyles: Record<NonNullable<BadgeProps["size"]>, string> = {
@@ -75,7 +75,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full font-medium",
+        "inline-flex items-center gap-1.5 rounded-full font-semibold",
         variantStyles[variant],
         sizeStyles[size],
         className,

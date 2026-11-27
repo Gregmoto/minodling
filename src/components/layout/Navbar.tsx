@@ -41,9 +41,9 @@ export function Navbar({ user }: NavbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-50 w-full bg-cream-50/95 backdrop-blur-sm">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-14 items-center gap-3">
+        <div className="flex h-[72px] items-center gap-3">
 
           {/* ── Logo ── */}
           <Link
@@ -52,21 +52,21 @@ export function Navbar({ user }: NavbarProps) {
             aria-label="Minodling – till startsidan"
             onClick={() => setMobileOpen(false)}
           >
-            <BrandMark className="h-8 w-8 shrink-0 transition-transform group-hover:scale-105" />
-            <Wordmark className="hidden sm:block h-[18px] w-auto shrink-0" />
+            <BrandMark className="h-9 w-9 shrink-0 transition-transform group-hover:scale-105" />
+            <Wordmark className="hidden sm:block h-5 w-auto shrink-0" />
           </Link>
 
           {/* ── Desktop nav – alla länkar direkt ── */}
-          <nav className="hidden lg:flex items-center gap-0.5 flex-1 overflow-x-auto">
+          <nav className="hidden lg:flex items-center gap-1 flex-1 justify-end overflow-x-auto">
             {siteConfig.navPrimary.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "px-2.5 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors",
+                  "px-2.5 py-2 rounded-full text-[15px] font-medium whitespace-nowrap transition-colors",
                   isActive(item.href)
-                    ? "bg-green-50 text-green-700"
-                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-50",
+                    ? "bg-white text-gray-900"
+                    : "text-gray-900 hover:bg-white/70",
                 )}
               >
                 {item.label}
@@ -75,7 +75,7 @@ export function Navbar({ user }: NavbarProps) {
           </nav>
 
           {/* ── Spacer ── */}
-          <div className="flex-1 lg:flex-none" />
+          <div className="flex-1 lg:hidden" />
 
           {/* ── Höger sida ── */}
           <div className="flex items-center gap-1">
@@ -85,7 +85,7 @@ export function Navbar({ user }: NavbarProps) {
                 {/* Påminnelser */}
                 <Link
                   href="/paminnelser"
-                  className="relative h-8 w-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-50 hover:text-gray-700 transition-colors"
+                  className="relative h-9 w-9 flex items-center justify-center rounded-full text-gray-700 hover:bg-white transition-colors"
                   aria-label="Påminnelser"
                 >
                   <Bell className="h-4 w-4" />
@@ -95,7 +95,7 @@ export function Navbar({ user }: NavbarProps) {
                 <div className="relative">
                   <button
                     onClick={() => setProfileOpen(!profileOpen)}
-                    className="flex items-center gap-1.5 rounded-xl px-2 py-1.5 hover:bg-gray-50 transition-colors"
+                    className="flex items-center gap-1.5 rounded-full px-1.5 py-1 hover:bg-white transition-colors"
                   >
                     <Avatar
                       src={user.avatarUrl}
@@ -111,12 +111,12 @@ export function Navbar({ user }: NavbarProps) {
                   {profileOpen && (
                     <>
                       <div className="fixed inset-0 z-10" onClick={() => setProfileOpen(false)} />
-                      <div className="absolute right-0 top-full mt-2 w-56 rounded-2xl border border-gray-100 bg-white shadow-xl z-20 overflow-hidden">
-                        <div className="px-4 py-3 bg-gradient-to-br from-green-50 to-green-100/50 border-b border-green-100">
-                          <p className="text-sm font-semibold text-gray-900">
+                      <div className="absolute right-0 top-full mt-2 w-60 rounded-3xl bg-white shadow-card-hover z-20 overflow-hidden">
+                        <div className="px-5 py-4 bg-gray-900 text-white">
+                          <p className="font-display text-base font-extrabold tracking-tight text-white">
                             {user.displayName ?? user.username}
                           </p>
-                          <p className="text-xs text-gray-500 mt-0.5">@{user.username}</p>
+                          <p className="text-xs text-harvest-200 mt-0.5">@{user.username}</p>
                         </div>
                         <div className="py-1.5">
                           {profileItems.map((item) => (
@@ -124,7 +124,7 @@ export function Navbar({ user }: NavbarProps) {
                               key={item.href}
                               href={item.href}
                               onClick={() => setProfileOpen(false)}
-                              className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                              className="flex items-center gap-3 px-5 py-2 text-sm font-medium text-gray-800 hover:bg-cream-100 transition-colors"
                             >
                               <span className="text-gray-400">{item.icon}</span>
                               {item.label}
@@ -165,11 +165,11 @@ export function Navbar({ user }: NavbarProps) {
             ) : (
               <>
                 <Link href="/auth/login"
-                  className="hidden sm:block px-3 py-1.5 rounded-lg text-[13px] font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors whitespace-nowrap">
+                  className="hidden sm:block px-2.5 py-2 rounded-full text-[15px] font-medium text-gray-900 hover:bg-white/70 transition-colors whitespace-nowrap">
                   Logga in
                 </Link>
                 <Link href="/auth/register"
-                  className="hidden sm:flex items-center px-3.5 py-1.5 rounded-full text-[13px] font-semibold text-white bg-green-600 hover:bg-green-700 transition-colors whitespace-nowrap shadow-sm">
+                  className="hidden sm:flex items-center ml-1 px-[18px] py-[9px] rounded-full text-[15px] font-semibold text-white bg-green-700 hover:bg-green-800 transition-colors whitespace-nowrap">
                   Gå med
                 </Link>
               </>
@@ -178,7 +178,7 @@ export function Navbar({ user }: NavbarProps) {
             {/* Mobil-hamburger */}
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="lg:hidden h-8 w-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-50 transition-colors ml-1"
+              className="lg:hidden h-10 w-10 flex items-center justify-center rounded-full text-gray-900 hover:bg-white transition-colors ml-1"
               aria-label="Meny"
               aria-expanded={mobileOpen}
             >
@@ -190,7 +190,7 @@ export function Navbar({ user }: NavbarProps) {
 
       {/* ── Mobil-meny ── */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-gray-100 bg-white">
+        <div className="lg:hidden border-t border-gray-200 bg-cream-50">
           <div className="px-4 py-3 space-y-0.5">
             {siteConfig.nav.map((item) => (
               <Link
@@ -198,10 +198,10 @@ export function Navbar({ user }: NavbarProps) {
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  "flex items-center px-3 py-2.5 rounded-xl text-sm font-medium transition-colors",
+                  "flex items-center px-4 py-3 rounded-2xl text-base font-medium transition-colors",
                   isActive(item.href)
-                    ? "bg-green-50 text-green-700"
-                    : "text-gray-700 hover:bg-gray-50",
+                    ? "bg-white text-gray-900"
+                    : "text-gray-900 hover:bg-white/70",
                 )}
               >
                 {item.label}
@@ -210,21 +210,21 @@ export function Navbar({ user }: NavbarProps) {
           </div>
 
           {!user ? (
-            <div className="px-4 pb-4 pt-2 border-t border-gray-100 flex gap-2">
+            <div className="px-4 pb-4 pt-3 border-t border-gray-200 flex gap-2">
               <Link href="/auth/login" onClick={() => setMobileOpen(false)}
-                className="flex-1 py-2.5 rounded-full text-sm font-semibold text-center text-gray-700 border border-gray-200 hover:bg-gray-50 transition-colors">
+                className="flex-1 py-3 rounded-full text-sm font-semibold text-center text-gray-900 border-[1.5px] border-gray-900 hover:bg-white transition-colors">
                 Logga in
               </Link>
               <Link href="/auth/register" onClick={() => setMobileOpen(false)}
-                className="flex-1 py-2.5 rounded-full text-sm font-semibold text-center text-white bg-green-600 hover:bg-green-700 transition-colors">
+                className="flex-1 py-3 rounded-full text-sm font-semibold text-center text-white bg-green-700 hover:bg-green-800 transition-colors">
                 Gå med
               </Link>
             </div>
           ) : (
-            <div className="px-4 pb-4 pt-2 border-t border-gray-100 space-y-0.5">
+            <div className="px-4 pb-4 pt-2 border-t border-gray-200 space-y-0.5">
               {profileItems.map((item) => (
                 <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+                  className="flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-medium text-gray-800 hover:bg-white transition-colors">
                   <span className="text-gray-400">{item.icon}</span>
                   {item.label}
                 </Link>

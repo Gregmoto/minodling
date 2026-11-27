@@ -5,32 +5,31 @@
 /* ── Design tokens (CSS custom properties) ──────────────────────── */
 @layer base {
   :root {
-    /* Fonter */
-    --font-karla:   "Karla", system-ui, sans-serif;
-    --font-poppins: "Poppins", system-ui, sans-serif;
-
-    /* Brand-färger */
-    --color-primary:         #1e5450;
-    --color-primary-light:   #eaf2e6;
-    --color-primary-dark:    #143b38;
-    --color-accent:          #c4682f;
-    --color-accent-light:    #fdf3ec;
-    --color-bg:              #f7f5ef;
-    --color-text:            #22302a;
+    /* Bento-färger (designriktning 1a) */
+    --color-primary:         #4a7c59;   /* mossgrön */
+    --color-primary-light:   #dcebd4;
+    --color-primary-dark:    #3b6448;
+    --color-accent:          #e8553e;   /* tomatröd CTA, mörk text ovanpå */
+    --color-accent-light:    #ffd0b8;   /* persika */
+    --color-label:           #b8402c;   /* sektionsetiketter */
+    --color-bg:              #f4f1e6;   /* kräm */
+    --color-ink:             #1c2a20;
+    --color-text:            #1c2a20;
     --color-text-muted:      #5c6b60;
-    --color-border:          #e4e0d4;
+    --color-border:          #e5e1d4;
     --color-surface:         #ffffff;
+    --color-surface-hover:   #fbfaf4;
 
     /* Radier */
     --radius-sm:   0.5rem;     /* 8px */
-    --radius-md:   0.75rem;    /* 12px */
-    --radius-lg:   1rem;       /* 16px – cards */
-    --radius-xl:   1.25rem;    /* 20px */
-    --radius-pill: 9999px;     /* buttons */
+    --radius-md:   0.875rem;   /* 14px – bildytor */
+    --radius-lg:   1.5rem;     /* 24px – kort */
+    --radius-xl:   1.75rem;    /* 28px – stora block */
+    --radius-pill: 9999px;     /* knappar */
 
-    /* Skuggor */
-    --shadow-card:       0 1px 3px rgba(0,0,0,0.05), 0 4px 16px rgba(0,0,0,0.05);
-    --shadow-card-hover: 0 4px 20px rgba(0,0,0,0.10), 0 8px 32px rgba(0,0,0,0.06);
+    /* Skuggor – Bento är platt; skuggor bara för flytande element */
+    --shadow-card:       0 1px 2px rgba(28,42,32,0.04);
+    --shadow-card-hover: 0 10px 30px rgba(28,42,32,0.10);
 
     /* Transitions */
     --transition-fast:   150ms ease;
@@ -42,7 +41,7 @@
 /* ── Base styles ────────────────────────────────────────────────── */
 @layer base {
   * {
-    @apply border-sage-100;
+    @apply border-gray-200;
   }
 
   html {
@@ -53,13 +52,17 @@
     @apply bg-cream-50 text-gray-900 antialiased;
     color: var(--color-text);
     background: var(--color-bg);
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
+  /* Rubriker i Bricolage Grotesque med tät spärrning, som i designen */
   h1, h2, h3, h4, h5, h6 {
-    @apply tracking-tight font-semibold;
+    @apply font-display font-extrabold;
+    letter-spacing: -0.03em;
     color: var(--color-text);
+    text-wrap: balance;
   }
+  h1 { letter-spacing: -0.045em; line-height: 0.98; }
+  h2 { letter-spacing: -0.04em;  line-height: 1.05; }
 
   h1 { @apply text-3xl sm:text-4xl; }
   h2 { @apply text-2xl sm:text-3xl; }
@@ -67,7 +70,7 @@
   h4 { @apply text-lg; }
 
   ::selection {
-    @apply bg-green-100 text-green-900;
+    @apply bg-harvest-200 text-gray-900;
   }
 
   /* Smooth focus-synlig ring */
@@ -92,7 +95,7 @@
   /* Prose – artikelstilar */
   .prose-minodling {
     @apply prose prose-stone max-w-none;
-    @apply prose-headings:font-semibold prose-headings:text-gray-900 prose-headings:tracking-tight;
+    @apply prose-headings:font-display prose-headings:font-extrabold prose-headings:text-gray-900 prose-headings:tracking-tight;
     @apply prose-p:text-gray-700 prose-p:leading-relaxed;
     @apply prose-a:text-green-700 prose-a:no-underline hover:prose-a:underline;
     @apply prose-img:rounded-2xl prose-img:shadow-card;
@@ -101,11 +104,34 @@
   }
 
   /* Kort */
+  /* Bento-kort: vita, platta och rundade på kräm bakgrund */
   .card-base {
-    @apply bg-white rounded-2xl border border-sage-100 shadow-card;
+    @apply bg-white rounded-3xl border border-black/[0.04];
   }
   .card-hover {
-    @apply transition-all duration-200 hover:shadow-card-hover hover:-translate-y-0.5 cursor-pointer;
+    @apply transition-colors duration-200 hover:bg-cream-100 cursor-pointer;
+  }
+
+  /* Sektionsetikett ("VERKTYG", "VÄXTDATABASEN" …) */
+  .eyebrow {
+    @apply text-[13px] font-semibold uppercase tracking-[0.06em] text-harvest-700;
+  }
+
+  /* Knappar i Bento-formen, för länkar som inte använder <Button> */
+  .btn-tomato {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-harvest-500 px-7 py-4 font-semibold text-gray-900 transition-colors hover:bg-harvest-400;
+  }
+  .btn-moss {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-green-700 px-5 py-2.5 font-semibold text-white transition-colors hover:bg-green-800;
+  }
+  .btn-ink {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gray-900 px-5 py-3 font-semibold text-white transition-colors hover:bg-gray-800;
+  }
+  .btn-outline-light {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-white px-7 py-[14.5px] font-semibold text-white transition-colors hover:bg-white/10;
+  }
+  .btn-outline-ink {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-gray-900 px-5 py-[10.5px] font-semibold text-gray-900 transition-colors hover:bg-gray-900/5;
   }
   .card-interactive {
     @apply card-base card-hover;
@@ -120,14 +146,15 @@
   }
 
   /* Bakgrunder */
+  /* Äldre gradientklasser – nu platta Bento-ytor */
   .gradient-hero {
-    background: linear-gradient(135deg, #f0f7f0 0%, #faf7f2 40%, #fdf9f0 70%, #f4f7f4 100%);
+    background: #f4f1e6;
   }
   .gradient-green-soft {
-    background: linear-gradient(135deg, #eaf2e6 0%, #f0f7f0 100%);
+    background: #eef5ea;
   }
   .gradient-harvest-soft {
-    background: linear-gradient(135deg, #fff8f1 0%, #feecda 100%);
+    background: #fff4ef;
   }
 
   /* Skeleton loading */

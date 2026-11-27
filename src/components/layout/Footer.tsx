@@ -27,108 +27,93 @@ const footerLinks = {
 };
 
 export function Footer() {
+  const columns = [
+    { title: "Community",   links: footerLinks.community },
+    { title: "Information", links: footerLinks.information },
+    { title: "Legalt",      links: footerLinks.legal },
+  ];
+
   return (
     <>
       {/* Annons ovanför footern – visas på alla sidor som använder Footer
           (admin, moderator och auth-sidor har egen layout utan Footer) */}
       <AdAboveFooter />
 
-      <footer className="border-t border-sage-100 bg-cream-50 mt-auto">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
+      <footer className="mt-auto bg-cream-50 px-3 pb-5 pt-3 sm:px-5">
+        {/* Bento-block i bläck med länkkolumnerna */}
+        <div className="mx-auto max-w-7xl rounded-4xl bg-gray-900 px-6 py-10 text-white sm:px-10 lg:py-12">
+          <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
 
-          {/* Varumärke */}
-          <div className="sm:col-span-2 lg:col-span-1">
-            <Link href="/" className="flex items-center gap-2 mb-4">
-              <BrandMark className="h-9 w-9 shrink-0" />
-              <Wordmark className="h-5 w-auto shrink-0" />
-            </Link>
-            <p className="text-sm text-gray-500 leading-relaxed mb-5">
-              Sveriges community för alla som älskar att odla. Dela kunskap, inspiration och
-              trädgårdsglädje.
-            </p>
-            <div className="flex gap-3">
-              <a
-                href={siteConfig.links.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-lg bg-white border border-sage-200 text-gray-500 hover:text-green-600 hover:border-green-300 transition-colors"
-                aria-label="Instagram">
-                <Instagram className="h-4 w-4" />
-              </a>
-              <a
-                href={siteConfig.links.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-lg bg-white border border-sage-200 text-gray-500 hover:text-green-600 hover:border-green-300 transition-colors"
-                aria-label="Facebook">
-                <Facebook className="h-4 w-4" />
-              </a>
+            {/* Varumärke */}
+            <div className="sm:col-span-2 lg:col-span-5">
+              <Link href="/" className="mb-5 inline-flex items-center gap-2.5">
+                <BrandMark className="h-10 w-10 shrink-0" />
+                <Wordmark tone="inverse" className="h-5 w-auto shrink-0" />
+              </Link>
+              <p className="mb-6 max-w-sm text-[15px] leading-relaxed text-gray-300">
+                Sveriges community för alla som älskar att odla. Dela kunskap, inspiration och
+                trädgårdsglädje.
+              </p>
+              <div className="flex gap-2">
+                <a
+                  href={siteConfig.links.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-800 text-white transition-colors hover:bg-harvest-500 hover:text-gray-900"
+                  aria-label="Instagram">
+                  <Instagram className="h-4 w-4" />
+                </a>
+                <a
+                  href={siteConfig.links.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-800 text-white transition-colors hover:bg-harvest-500 hover:text-gray-900"
+                  aria-label="Facebook">
+                  <Facebook className="h-4 w-4" />
+                </a>
+              </div>
             </div>
-          </div>
 
-          {/* Community */}
-          <div>
-            <h3 className="text-sm font-semibold text-gray-900 mb-4">Community</h3>
-            <ul className="space-y-3">
-              {footerLinks.community.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="text-sm text-gray-500 hover:text-green-700 transition-colors">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Information */}
-          <div>
-            <h3 className="text-sm font-semibold text-gray-900 mb-4">Information</h3>
-            <ul className="space-y-3">
-              {footerLinks.information.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="text-sm text-gray-500 hover:text-green-700 transition-colors">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Legalt */}
-          <div>
-            <h3 className="text-sm font-semibold text-gray-900 mb-4">Legalt</h3>
-            <ul className="space-y-3">
-              {footerLinks.legal.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="text-sm text-gray-500 hover:text-green-700 transition-colors">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <CookieSettingsButton />
-              </li>
-            </ul>
+            {columns.map((col) => (
+              <div key={col.title} className="lg:col-span-2">
+                <h3 className="mb-4 font-sans text-[13px] font-semibold uppercase tracking-[0.06em] text-harvest-200">
+                  {col.title}
+                </h3>
+                <ul className="space-y-3">
+                  {col.links.map((link) => (
+                    <li key={link.href}>
+                      <Link href={link.href} className="text-[15px] text-gray-200 transition-colors hover:text-white hover:underline">
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                  {col.title === "Legalt" && (
+                    <li className="[&_button]:text-[15px] [&_button]:text-gray-200 [&_button:hover]:text-white">
+                      <CookieSettingsButton />
+                    </li>
+                  )}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-sage-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-gray-400">
-            © {new Date().getFullYear()} Minodling. Alla rättigheter förbehållna.
+        {/* Textraden under blocket, som i designen */}
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-3 pt-5 text-[13px] text-gray-600 sm:flex-row sm:px-6">
+          <p>
+            © {new Date().getFullYear()} Minodling. Sveriges community för alla som älskar att odla.
           </p>
-          <p className="text-xs text-gray-400">
+          <p>
             Byggt av{" "}
             <a
               href="https://vibedev.se?utm_source=minodling&utm_medium=footer&utm_campaign=client-credit"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-gray-500 hover:text-green-600 font-medium transition-colors"
+              className="font-medium text-gray-900 hover:underline"
             >
               VibeDev
             </a>
           </p>
-        </div>
         </div>
       </footer>
     </>

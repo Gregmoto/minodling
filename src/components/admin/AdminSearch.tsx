@@ -152,7 +152,7 @@ export function AdminSearch() {
     <div className="relative flex-1 max-w-sm">
       {/* Input */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400 pointer-events-none" />
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-500 pointer-events-none" />
         <input
           ref={inputRef}
           type="text"
@@ -161,7 +161,7 @@ export function AdminSearch() {
           onFocus={() => setOpen(true)}
           onKeyDown={handleKey}
           placeholder="Sök… (⌘K)"
-          className="w-full pl-8 pr-8 py-1.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent placeholder-gray-400"
+          className="w-full rounded-full border-0 bg-white py-2 pl-9 pr-8 text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-900/20"
         />
         {query && (
           <button onClick={close} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
@@ -177,7 +177,7 @@ export function AdminSearch() {
       {open && results.length > 0 && (
         <div
           ref={dropRef}
-          className="absolute top-full left-0 right-0 mt-1 bg-white rounded-xl border border-gray-200 shadow-lg z-50 overflow-hidden max-h-80 overflow-y-auto"
+          className="absolute top-full left-0 right-0 mt-2 bg-white rounded-3xl shadow-card-hover z-50 overflow-hidden max-h-80 overflow-y-auto"
         >
           {Object.entries(grouped).map(([group, items]) => (
             <div key={group}>

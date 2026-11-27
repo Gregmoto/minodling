@@ -44,7 +44,7 @@ export function ApproveRejectButtons({
         <button
           onClick={() => startReject(() => handleReject())}
           disabled={approvePending || rejectPending}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors disabled:opacity-50"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-harvest-800 bg-level-hard hover:bg-harvest-200 rounded-full transition-colors disabled:opacity-50"
           title={rejectLabel}
         >
           {rejectPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <X className="h-3 w-3" />}

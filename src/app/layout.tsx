@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins, Karla } from "next/font/google";
+import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { getSettings } from "@/lib/settings";
 import { GoogleTags } from "@/components/analytics/GoogleTags";
@@ -7,16 +7,18 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationSchema, websiteSchema } from "@/lib/seo";
 import { Analytics } from "@vercel/analytics/next";
 
-const karla = Karla({
+// Bento-typografin: DM Sans för text, Bricolage Grotesque för rubriker.
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-karla",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-dm-sans",
   display: "swap",
 });
 
-const poppins = Poppins({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-poppins",
+  weight: ["600", "700", "800"],
+  variable: "--font-bricolage",
   display: "swap",
 });
 
@@ -84,7 +86,7 @@ export default async function RootLayout({
   const settings = await getSettings();
 
   return (
-    <html lang="sv" className={`${karla.variable} ${poppins.variable}`}>
+    <html lang="sv" className={`${dmSans.variable} ${bricolage.variable}`}>
       <head>
         {/* Explicit apple-touch-icon – mer tillförlitligt än Next.js metadata på iOS */}
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />

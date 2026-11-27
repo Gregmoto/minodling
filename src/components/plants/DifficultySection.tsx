@@ -20,35 +20,36 @@ interface DifficultyConfig {
 }
 
 const DIFFICULTY: Record<DifficultyLevel, DifficultyConfig> = {
+  // Bento-tonerna: Lätt #dcebd4, Medel #ffe3c2, Avancerad #ffd0c6
   easy: {
     score:     28,
     label:     "Lätt",
     sublabel:  "Passar nybörjare",
-    color:     "#4f8f4e",
-    bgColor:   "#eaf2e6",
-    textColor: "#1e5450",
-    badgeBg:   "#eaf2e6",
-    badgeText: "#1e5450",
+    color:     "#4a7c59",
+    bgColor:   "#dcebd4",
+    textColor: "#1c2a20",
+    badgeBg:   "#dcebd4",
+    badgeText: "#1c2a20",
   },
   medium: {
     score:     55,
     label:     "Medel",
     sublabel:  "Kräver lite erfarenhet",
-    color:     "#f59e0b",
-    bgColor:   "#FEF3C7",
-    textColor: "#92400e",
-    badgeBg:   "#FEF3C7",
-    badgeText: "#92400e",
+    color:     "#e8a33e",
+    bgColor:   "#ffe3c2",
+    textColor: "#1c2a20",
+    badgeBg:   "#ffe3c2",
+    badgeText: "#1c2a20",
   },
   hard: {
     score:     82,
     label:     "Svår",
     sublabel:  "För erfarna odlare",
-    color:     "#ef4444",
-    bgColor:   "#FEE2E2",
-    textColor: "#991b1b",
-    badgeBg:   "#FEE2E2",
-    badgeText: "#991b1b",
+    color:     "#e8553e",
+    bgColor:   "#ffd0c6",
+    textColor: "#1c2a20",
+    badgeBg:   "#ffd0c6",
+    badgeText: "#1c2a20",
   },
 };
 
@@ -295,7 +296,7 @@ function ActionButtons({
           isGrowing ? "opacity-90" : "",
         )}
         style={{
-          backgroundColor: isGrowing ? "#1e5450" : color,
+          backgroundColor: isGrowing ? "#1c2a20" : color,
           boxShadow:       `0 4px 14px ${color}40`,
         }}>
         {isGrowing && <Sprout className="h-4 w-4" />}
